@@ -1,0 +1,56 @@
+/* Gerak. Dimuat setelah <style> halaman, sebelum dark.css.
+   Resep dialog, getar, tekan tombol, dan skeleton diadaptasi dari transitions.dev (bebas dipakai di project). */
+:root{--smooth:cubic-bezier(.22,1,.36,1)}
+
+/* Pindah halaman: header diam, isi berganti halus. Izinnya (@view-transition) ada di <head> tiap halaman */
+header.site{view-transition-name:nav}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.2s}
+
+/* Popup membesar saat dibuka, lebih cepat saat ditutup */
+dialog,dialog::backdrop{opacity:0;transition:opacity .15s var(--smooth),transform .15s var(--smooth),overlay .15s allow-discrete,display .15s allow-discrete}
+dialog{transform:scale(.96)}
+dialog[open],dialog[open]::backdrop{opacity:1;transition-duration:.25s}
+dialog[open]{transform:none}
+@starting-style{dialog[open],dialog[open]::backdrop{opacity:0}dialog[open]{transform:scale(.96)}}
+
+/* Isian yang salah bergetar sekali */
+[aria-invalid=true]:not(.pass *),.pass:has([aria-invalid=true]),.form-note.bad{animation:shake .28s linear}
+@keyframes shake{
+  0%{transform:none;animation-timing-function:var(--smooth)}
+  28%{transform:translateX(6px);animation-timing-function:var(--smooth)}
+  57%{transform:translateX(-6px);animation-timing-function:var(--smooth)}
+  79%{transform:translateX(4px);animation-timing-function:var(--smooth)}
+  100%{transform:none}
+}
+
+/* Tombol turun sedikit saat ditekan */
+.btn,.theme-btn,.auth-link,#menu-btn,.step button{transition:scale .15s var(--smooth),background-color .2s,color .2s}
+:is(.btn,.auth-link,#menu-btn,.step button):active:not(:disabled){scale:.97;transition-duration:.08s}
+.theme-btn:active{scale:.93;transition-duration:.08s}
+
+/* Sampul tanpa gambar: judulnya tampil sebagai sub */
+.cover{position:relative;container-type:inline-size;overflow:hidden}
+.cover[data-title]:not(.has-art)::after{content:attr(data-title);position:absolute;inset:auto 6cqw 14cqw;font-weight:600;font-size:12cqw;line-height:1.2;text-align:center;color:var(--sub);overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+@container (max-width:99px){.cover[data-title]:not(.has-art)::after{display:none}}
+
+/* Memuat: kerangka berdenyut, lalu isi asli muncul */
+.skel{pointer-events:none}
+.skel i{display:block;background:var(--ink);opacity:.12;animation:pulse 1.4s ease-in-out infinite}
+.skel .s-cover{aspect-ratio:5/7}
+.skel .s-line{height:16px;margin-top:14px;width:82%}
+.skel .s-line+.s-line{height:12px;margin-top:9px;width:54%}
+@keyframes pulse{50%{opacity:.05}}
+.fresh{animation:fresh .3s ease-in-out}
+@keyframes fresh{from{opacity:0}}
+[aria-busy=true]{cursor:progress}
+td,.pager,time,.cd{font-variant-numeric:tabular-nums}
+
+@media (max-width:900px){
+  .menu{transform-origin:top right;transition:opacity .15s var(--smooth),transform .15s var(--smooth),display .15s allow-discrete;opacity:0;transform:scale(.97)}
+  .menu.open{opacity:1;transform:none;transition-duration:.25s}
+  @starting-style{.menu.open{opacity:0;transform:scale(.97)}}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after,dialog::backdrop{animation:none!important;transition:none!important}
+}

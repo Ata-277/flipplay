@@ -1,0 +1,19 @@
+$kind: http-request
+url: "{{base_url}}/users"
+method: POST
+headers:
+  Accept: application/json
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "name": "Rina",
+      "email": "rina@flipplay.test",
+      "password": "rahasia123"
+    }
+scripts:
+  - type: afterResponse
+    code: pm.test("Status 201", () => pm.response.to.have.status(201));
+    language: text/javascript
+order: 1000

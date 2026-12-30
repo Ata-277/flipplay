@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rekomendasi | FlipPlay</title>
+  <meta name="description" content="Rekomendasi dari judul yang kamu suka, plus hitung mundur rilis." />
+  <link rel="icon" type="image/png" href="assets/favicon.png" />
+  <meta name="theme-color" content="#14232b" />
+  <style>@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
+  <script src="assets/theme.js"></script>
+  <link rel="preconnect" href="https://api.tvmaze.com" crossorigin />
+  <link rel="preconnect" href="https://static.tvmaze.com" />
+  <link rel="preconnect" href="https://graphql.anilist.co" crossorigin />
+  <link rel="preconnect" href="https://s4.anilist.co" />
+  <link rel="preload" href="assets/fonts/fira-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="assets/fonts/fira-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="assets/fonts.css" />
+  <link rel="stylesheet" href="assets/theme.css" />
+  <style>
+.ask{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px}
+.ask label{margin:0;font-size:clamp(1.75rem,3.2vw,2.5rem);line-height:1.2}
+.ask input#src{flex:1 1 300px;padding:2px 0;border:0;border-bottom:3px solid var(--ink);background:none;font-weight:600;font-size:clamp(1.75rem,3.2vw,2.5rem);line-height:1.2}
+.ask input::placeholder{color:var(--muted);font-weight:400}
+#picks{margin:18px 0 34px}
+#rec-out{scroll-margin-top:90px}
+#rec-out .out{margin:22px 0}
+.countdown{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:5px}
+.cd-card{position:relative;min-height:300px;display:flex;flex-direction:column;justify-content:flex-end;padding:18px 20px;color:#eef0ed;background:#22343d;isolation:isolate;overflow:hidden}
+.cd-card img{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover}
+.cd-card::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,rgba(11,18,22,.95),rgba(11,18,22,.55) 55%,rgba(11,18,22,.05))}
+.cd-card .days{font-size:34px;font-weight:600;line-height:1.1;color:#fff}
+.cd-card h3{margin:4px 0}
+.cd-card:hover h3{text-decoration:underline}
+.cd-card p{font-size:15px;color:var(--mist)}
+  </style>
+  <link rel="stylesheet" href="assets/polish.css" />
+  <link rel="stylesheet" href="assets/dark.css" />
+  <link rel="stylesheet" href="assets/dunia.css" />
+  <link rel="stylesheet" href="assets/kdrama.css" />
+  <link rel="stylesheet" href="assets/cermin.css" />
+  <link rel="stylesheet" href="assets/donghua.css" />
+</head>
+<body>
+  <a href="#konten" class="skip">Langsung ke isi</a>
+  <header class="site">
+    <nav aria-label="Navigasi utama">
+      <a href="index.html"><img src="assets/logo.webp" alt="FlipPlay" height="44" style="height:44px;width:auto"></a>
+      <button id="menu-btn" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+      <ul id="menu" class="menu">
+        <li><a href="index.html">Beranda</a></li>
+        <li><a href="dunia.html">Pemain</a></li>
+        <li><a href="galeri.html">Jadwal</a></li>
+        <li><a href="jurnal.html" aria-current="page">Rekomendasi</a></li>
+        <li><a href="vibegrid.html">Cari</a></li>
+        <li><a href="koleksi.html">Koleksi</a></li>
+      </ul>
+      <button id="theme-btn" class="theme-btn" type="button" aria-label="Ganti ke mode gelap" title="Ganti ke mode gelap">
+        <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></svg>
+        <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+    </nav>
+  </header>
+
+  <main id="konten" tabindex="-1">
+    <section class="page-hero">
+      <div class="bg" id="hero-bg" data-page="jurnal" aria-hidden="true"></div><p class="credit"></p>
+      <div class="wrap"><p class="asli" lang="ko">다음엔 뭐 볼까?</p><h1 class="sub">Habis ini nonton apa?</h1><p>Kasih tahu satu <span class="dn"></span> yang kamu suka, nanti dicarikan yang mirip.</p></div>
+    </section>
+
+    <section class="wrap sec" aria-labelledby="h-rec">
+      <h2 class="ask" id="h-rec"><label for="src">Aku habis nonton</label><input id="src" type="search" placeholder="Ketik judulnya" autocomplete="off"></h2>
+      <div class="filters" id="picks" role="group" aria-label="Pilih judul"></div>
+      <div id="rec-out"></div>
+      <p class="note hidden" id="rec-note" role="status"></p>
+    </section>
+
+    <section class="wrap sec" aria-labelledby="h-cd" data-for="ani">
+      <div class="sec-head"><h2 id="h-cd">Segera tayang</h2><p>Judul yang tanggalnya sudah pasti, dari yang paling dekat.</p></div>
+      <div class="countdown" id="cd"></div>
+      <p class="note hidden" id="cd-note" role="status"></p>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <img src="assets/logo-light.webp" alt="FlipPlay" style="height:34px;width:auto">
+      <ul><li><a href="index.html">Beranda</a></li><li><a href="dunia.html">Pemain</a></li><li><a href="galeri.html">Jadwal</a></li><li><a href="jurnal.html">Rekomendasi</a></li><li><a href="vibegrid.html">Cari</a></li><li><a href="koleksi.html">Koleksi</a></li></ul>
+      <p>Data drama dari <a href="https://www.tvmaze.com" target="_blank" rel="noopener">TVMaze</a>, anime dan donghua dari <a href="https://anilist.co" target="_blank" rel="noopener">AniList</a>.</p>
+    </div>
+  </footer>
+  <script src="assets/config.js"></script>
+  <script src="assets/common.js"></script>
+  <script src="assets/ink.js"></script>
+  <script src="assets/slides.js"></script>
+  <script src="assets/kdrama.js"></script>
+  <script src="assets/donghua.js"></script>
+  <script src="assets/cermin.js"></script>
+  <script src="assets/auth.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const note = (id, text) => { $(id).textContent = text; $(id).classList.toggle("hidden", !text); };
+
+    // ---------- Rekomendasi ----------
+    // Drama: TVMaze tidak punya rekomendasi, jadi dipilih yang genrenya paling mirip
+    const similarDramas = async (s) => {
+      const near = (d) => { const same = d.genres.filter((g) => s.genres.includes(g)).length; return same / new Set([...d.genres, ...s.genres]).size; };
+      const ids = DRAMAS.filter((d) => d.type === world && d.id !== s.id && near(d) > 0).sort((a, b) => near(b) - near(a)).slice(0, 11).map((d) => d.id);
+      return (await tvShows(ids)).map((d) => ({ ...d, wide: cleanStill(d), info: d.genres.filter((g) => s.genres.includes(g)).join(", ") }));
+    };
+    const similarAnime = async (id) => {
+      const { Media: m } = await gql(`query($id:Int){ Media(id:$id){ title{romaji english} coverImage{large} genres countryOfOrigin
+        recommendations(perPage:18, sort:RATING_DESC){ nodes{ rating mediaRecommendation{ siteUrl isAdult type countryOfOrigin title{romaji english} bannerImage coverImage{large} } } } } }`, { id });
+      return { title: aniTitle(m), img: m.coverImage.large, genres: m.genres, list: m.recommendations.nodes.filter((n) => n.mediaRecommendation?.type === "ANIME" && !n.mediaRecommendation.isAdult && aniType(n.mediaRecommendation) === world)
+        .map((n) => ({ title: aniTitle(n.mediaRecommendation), type: aniType(n.mediaRecommendation), wide: n.mediaRecommendation.bannerImage, img: n.mediaRecommendation.coverImage.large, url: n.mediaRecommendation.siteUrl, info: `disarankan ${n.rating} orang` })) };
+    };
+    const library = inLibrary(); let recReq = 0;
+    const showRecs = async (key, scroll = true) => {
+      const my = ++recReq; $("rec-out").innerHTML = ""; note("rec-note", "Mencari yang mirip...");
+      try {
+        let src; const own = await library, idOf = (x) => own.get(titleKey(x.type, x.title));
+        if (key[0] === "t") { const s = await tvShow(+key.slice(1)); src = { ...s, list: await similarDramas(s) }; } else src = await similarAnime(+key.slice(1));
+        if (my !== recReq) return;
+        if (scroll || !typed) $("src").value = src.title; // saran awal tidak menimpa yang sedang diketik
+        const top = src.list.slice(0, 3).find((x) => x.wide) ?? src.list[0]; // dari tiga teratas, dahulukan yang punya gambar lebar
+        $("rec-out").innerHTML = top ? `${pickCard({ ...top, info: key[0] === "t" ? `sama-sama ${top.info}` : top.info }, `Kalau suka ${src.title}, coba ini dulu`, idOf(top))}<p class="muted out">${OUTSIDE}</p><div class="posters">${src.list.filter((x) => x !== top).slice(0, 10).map((x) => resultCard(x, x.info, idOf(x))).join("")}</div>` : "";
+        note("rec-note", src.list.length ? "" : "Belum ada rekomendasi buat judul ini. Coba judul lain.");
+        if (scroll) $("rec-out").scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
+      } catch (e) { if (my === recReq) note("rec-note", errorText(e)); }
+    };
+    const pick = (key, title, type, year = "") => `<button class="btn" type="button" data-key="${key}">${esc(title)}${year && ` <span class="nb">(${year})</span>`}</button>`;
+    const dramaPick = (d) => pick("t" + d.id, d.title, d.type, d.year), animePick = (m) => pick("a" + m.id, aniTitle(m), aniType(m));
+    // Saran awal: empat judul dari dunia ini, ganti tiap hari
+    let typed = false;
+    if (isAni) gql(`{ Page(perPage:4){ media(type:ANIME, countryOfOrigin:"${country}", sort:TRENDING_DESC, isAdult:false){ id countryOfOrigin title{romaji english} } } }`)
+      .then(({ Page: { media } }) => { if (!typed) { $("picks").innerHTML = media.map(animePick).join(""); showRecs("a" + media[0].id, false); } }).catch((e) => note("rec-note", errorText(e)));
+    else {
+      const l = DRAMAS.filter((d) => d.type === world), first = [0, 1, 2, 3].map((i) => l[(today + i) % l.length]);
+      $("picks").innerHTML = first.map(dramaPick).join(""); showRecs("t" + first[0].id, false);
+    }
+    $("src").addEventListener("focus", (e) => e.target.select()); // langsung bisa diganti
+    let t; $("src").addEventListener("input", (e) => { typed = true; clearTimeout(t); const q = e.target.value.trim(); if (q.length < 2) return;
+      t = setTimeout(async () => {
+        const [d, a] = await Promise.allSettled([isAni ? [] : tvSearch(q), !isAni ? null : gql(`query($q:String){ Page(perPage:8){ media(type:ANIME, countryOfOrigin:"${country}", search:$q, isAdult:false, sort:SEARCH_MATCH){ id countryOfOrigin title{romaji english} } } }`, { q })]);
+        if ($("src").value.trim() !== q) return;
+        const found = [...(d.value ?? []).filter((s) => s.type === world).slice(0, 8).map(dramaPick), ...(a.value?.Page.media ?? []).map(animePick)];
+        $("picks").innerHTML = found.join("") || `<p>${d.reason || a.reason ? esc(errorText(d.reason ?? a.reason)) : "Judulnya tidak ketemu. Coba judul Inggrisnya."}</p>`;
+      }, 450); });
+    $("picks").addEventListener("click", (e) => { const b = e.target.closest("[data-key]"); if (b) showRecs(b.dataset.key); });
+
+    // ---------- Segera tayang: anime dan donghua yang tanggalnya pasti ----------
+    if (isAni) (async () => {
+      note("cd-note", "Memuat jadwal rilis...");
+      try {
+        const d = await gql(`{ Page(perPage:50){ media(type:ANIME, status:NOT_YET_RELEASED, countryOfOrigin:"${country}", sort:POPULARITY_DESC, isAdult:false){
+          siteUrl countryOfOrigin title{romaji english} bannerImage coverImage{extraLarge} startDate{year month day} studios(isMain:true){nodes{name}} nextAiringEpisode{airingAt} } } }`);
+        const now = Date.now();
+        const list = d.Page.media.map((m) => ({ ...m, at: m.nextAiringEpisode ? m.nextAiringEpisode.airingAt * 1000 : m.startDate.day ? new Date(m.startDate.year, m.startDate.month - 1, m.startDate.day).getTime() : null }))
+          .filter((m) => m.at > now).sort((a, b) => a.at - b.at).slice(0, 12);
+        $("cd").innerHTML = list.map((m) => `<a class="cd-card" href="${esc(m.siteUrl)}" target="_blank" rel="noopener">
+          <img src="${esc(m.bannerImage || m.coverImage?.extraLarge)}" alt="" loading="lazy" decoding="async">
+          <p class="days">${Math.ceil((m.at - now) / 864e5)} hari lagi</p><h3>${esc(aniTitle(m))}</h3>
+          <p>${typeLabel[aniType(m)]}, ${new Date(m.at).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })}${m.studios.nodes[0] ? `, ${esc(m.studios.nodes[0].name)}` : ""}</p></a>`).join("");
+        note("cd-note", list.length ? "" : "Belum ada tanggal rilis yang pasti.");
+      } catch (e) { note("cd-note", errorText(e)); }
+    })();
+  </script>
+</body>
+</html>

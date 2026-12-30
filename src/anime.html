@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="id" data-dunia="anime">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Anime | FlipPlay</title>
+  <meta name="description" content="Semua anime di FlipPlay, dalam gaya tinta: hitam putih seperti manga, berwarna saat disentuh." />
+  <link rel="icon" type="image/png" href="assets/favicon.png" />
+  <meta name="theme-color" content="#14232b" />
+  <style>@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
+  <script src="assets/theme.js"></script>
+  <link rel="preconnect" href="https://graphql.anilist.co" crossorigin />
+  <link rel="preconnect" href="https://s4.anilist.co" />
+  <link rel="preload" href="assets/fonts/anton.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="assets/fonts/spectral-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="assets/theme.css" />
+  <link rel="stylesheet" href="assets/panel.css" />
+  <style>
+    /* Huruf, warna, dan tombol dunia Anime ada di assets/dunia.css */
+    .hero{position:relative;min-height:560px;padding:112px 0 64px;background:linear-gradient(180deg,color-mix(in srgb,var(--wash) 85%,#14232b),var(--wash));overflow:hidden;display:flex;align-items:center}
+    .bingkai,.art,.ink{position:absolute;inset:0;width:100%;height:100%}
+    .art{background:none center/cover;filter:var(--manga);transition:opacity .7s ease-in-out}
+    .ink{pointer-events:none}
+    .hero::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,var(--wash),color-mix(in srgb,var(--wash) 90%,transparent) 32%,color-mix(in srgb,var(--wash) 22%,transparent) 62%,transparent 82%)}
+    .hero .wrap{position:relative;z-index:2;width:100%}
+    .hero h1{font-size:clamp(3.2rem,6.6vw,5.4rem);max-width:11ch;margin-bottom:18px;animation:tinta 1.2s ease-out both}
+    @keyframes tinta{from{opacity:0;filter:blur(10px);letter-spacing:.12em}}
+    .hero p{max-width:42ch;font-size:20px}
+    .cta{display:flex;gap:14px;flex-wrap:wrap;margin-top:26px}
+    .layar{position:absolute;z-index:3;right:28px;bottom:28px;display:flex;font-size:16px}
+    .layar>*{background:#14232b;color:#eef0ed;padding:8px 14px;border:0;min-height:44px;display:flex;align-items:center}
+    .layar a:hover{text-decoration:underline}
+    .layar button{border-left:1px solid #4a5a62;cursor:pointer}
+    @media (hover:none){.kuas{display:none}}
+
+    .strip{background:#14232b;color:#c5d0d4;overflow:hidden;white-space:nowrap;padding:15px 0}
+    .strip div{display:inline-block;animation:jalan 45s linear infinite}
+    .strip span{font-family:var(--display);font-size:14px;letter-spacing:.16em;text-transform:uppercase;margin:0 26px}
+    @keyframes jalan{to{transform:translateX(-50%)}}
+    .jeda .strip div{animation-play-state:paused}
+
+    .pilihan{display:grid;grid-template-columns:72px 1.1fr 1fr;align-items:stretch;min-height:540px}
+    .tegak{writing-mode:vertical-rl;font-family:var(--jp);font-size:22px;letter-spacing:.3em;background:#14232b;color:#eef0ed;display:flex;align-items:center;justify-content:center;padding:20px 0}
+    .pilihan figure{position:relative;overflow:hidden;background:#22343d;min-height:360px}
+    .pilihan .teks{padding:60px 56px;align-self:center}
+    .pilihan h2{font-size:clamp(2.4rem,4.6vw,4.2rem);margin-bottom:18px;overflow-wrap:anywhere}
+    .pilihan .teks>p{max-width:44ch;margin-bottom:12px}
+    .manga{width:100%;height:100%;object-fit:cover;filter:var(--manga);transition:filter .5s ease-out}
+    :is(a,figure,.kartu):is(:hover,:focus-within,:focus-visible) .manga,.warna .manga{filter:none}
+
+    .kepala{display:flex;justify-content:space-between;align-items:end;flex-wrap:wrap;gap:12px 24px;margin:90px 0 24px}
+    .kepala h2{font-size:clamp(2.2rem,4vw,3.5rem)}
+    .kepala p{color:var(--muted)}
+    .filters{margin-bottom:30px}
+    .filters .btn{padding:10px 16px}
+    .rak{display:grid;grid-template-columns:repeat(4,1fr);gap:40px 18px;list-style:none}
+    .kartu{display:flex;flex-direction:column}
+    .kartu .gambar{position:relative;display:block;aspect-ratio:3/4;background:#22343d;overflow:hidden}
+    .kartu .gambar>b{position:absolute;inset:auto 14px 14px;font:400 26px/1.05 var(--display);text-transform:uppercase;color:#c5d0d4;overflow-wrap:anywhere}
+    .kartu .gambar>.manga{position:absolute;inset:0}
+    .kartu .skor{position:absolute;top:10px;right:10px;background:#eef0ed;color:#14232b;font-family:var(--display);font-size:15px;padding:2px 9px}
+    .kartu h3{font-size:22px;margin:14px 0 4px;overflow-wrap:anywhere}
+    .kartu p{font-size:16px;color:var(--muted);margin-bottom:14px}
+    .kartu .btn{margin-top:auto}
+    .rak .btn:disabled{opacity:1;border-color:transparent;padding-left:0;justify-content:start}
+    .rak>.penuh{grid-column:1/-1;font-size:19px}
+    .rak>.penuh .btn{margin-left:10px}
+
+    .arc{position:relative;margin-top:110px;min-height:520px;padding:80px 0;display:flex;align-items:center;background:#14232b;color:#eef0ed;overflow:hidden}
+    .arc .art{opacity:.75;filter:grayscale(1) contrast(1.1) brightness(.8)}
+    .arc::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,#14232b 30%,rgba(20,35,43,.6) 62%,rgba(20,35,43,.25))}
+    .arc .wrap{position:relative;z-index:2;width:100%}
+    .arc h2{font-size:clamp(2.8rem,6vw,5.2rem);max-width:10ch;margin-bottom:18px}
+    .arc p{max-width:38ch;color:#c5d0d4}
+    .arc ul{list-style:none;max-width:480px;margin:18px 0 30px}
+    .arc li a{display:flex;justify-content:space-between;gap:20px;border-bottom:1px solid rgba(238,240,237,.25);padding:11px 0}
+    .arc li a:hover{border-color:#eef0ed}
+    .arc li span:last-child{font-family:var(--display);letter-spacing:.06em;color:#9ec3c9;white-space:nowrap}
+    .arc .btn{margin-top:24px}.arc ul+.btn{margin-top:0}
+    .arc .tegak{position:absolute;z-index:2;right:40px;top:40px;background:none;padding:0}
+    #semua{scroll-margin-top:110px}
+    .pilihan,.arc{scroll-margin-top:68px}
+    footer{margin-top:0!important}
+
+    @media (max-width:1100px){.rak{grid-template-columns:repeat(3,1fr)}}
+    @media (max-width:900px){
+      .hero{align-items:flex-start;padding:250px 0 92px}
+      .hero::after{inset:69px 0 0;background:linear-gradient(180deg,transparent 90px,var(--wash) 211px)}
+      .bingkai{inset:69px 0 auto;height:211px}
+      .layar{left:20px;right:auto;bottom:20px;max-width:calc(100% - 40px)}
+      .pilihan{grid-template-columns:1fr}
+      .pilihan>.tegak{writing-mode:horizontal-tb;padding:12px}
+      .pilihan figure{aspect-ratio:4/5;max-height:560px}
+      .pilihan .teks{padding:36px 20px 0}
+      .rak{grid-template-columns:1fr 1fr;gap:32px 14px}
+      .arc .tegak{display:none}
+      .kartu .btn{padding:12px 8px}
+    }
+  </style>
+  <link rel="stylesheet" href="assets/polish.css" />
+  <link rel="stylesheet" href="assets/dark.css" />
+  <link rel="stylesheet" href="assets/dunia.css" />
+</head>
+<body>
+  <a href="#konten" class="skip">Langsung ke isi</a>
+  <header class="site">
+    <nav aria-label="Navigasi utama">
+      <a href="index.html"><img src="assets/logo.webp" alt="FlipPlay" height="44" style="height:44px;width:auto"></a>
+      <button id="menu-btn" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+      <ul id="menu" class="menu">
+        <li><a href="index.html">Beranda</a></li>
+        <li><a href="dunia.html">Pemain</a></li>
+        <li><a href="galeri.html">Jadwal</a></li>
+        <li><a href="jurnal.html">Rekomendasi</a></li>
+        <li><a href="vibegrid.html">Cari</a></li>
+        <li><a href="koleksi.html">Koleksi</a></li>
+      </ul>
+      <button id="theme-btn" class="theme-btn" type="button" aria-label="Ganti ke mode gelap" title="Ganti ke mode gelap">
+        <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></svg>
+        <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+    </nav>
+  </header>
+
+  <main id="konten" tabindex="-1">
+    <section class="hero" id="hero">
+      <div class="bingkai" id="bingkai" aria-hidden="true"><div class="art" id="art"></div><canvas class="ink" id="ink"></canvas></div>
+      <div class="wrap">
+        <h1>Di balik layar biasa</h1>
+        <p>Semua anime di FlipPlay ada di sini, dari yang bikin teriak sampai yang bikin diam lama. <span class="kuas">Sapu gambarnya pakai mouse, warnanya keluar.</span></p>
+        <div class="cta"><a href="#semua" class="btn solid">Lihat semua anime</a><a href="#arc" class="btn">Lanjut nonton</a></div>
+      </div>
+      <div class="layar hidden" id="layar"><a id="layar-judul"></a><button type="button" id="jeda">Jeda</button></div>
+    </section>
+
+    <div class="strip" aria-hidden="true"><div><span>Dattebayo</span><span>Nakama</span><span>Arc baru</span><span>Opening yang nggak di-skip</span><span>Waifu &amp; husbando</span><span>Season baru</span><span>Satu episode lagi, terus tidur</span><span>Dattebayo</span><span>Nakama</span><span>Arc baru</span><span>Opening yang nggak di-skip</span><span>Waifu &amp; husbando</span><span>Season baru</span><span>Satu episode lagi, terus tidur</span></div></div>
+
+    <section class="pilihan hidden" id="pilihan" aria-labelledby="p-judul">
+      <div class="tegak" lang="ja" aria-hidden="true">境界の先へ</div>
+      <figure id="p-gambar"></figure>
+      <div class="teks"><h2 id="p-judul"></h2><p id="p-info" class="muted"></p><p id="p-sinopsis"></p><div class="cta" id="p-aksi"></div></div>
+    </section>
+
+    <section class="wrap" id="semua" aria-labelledby="h-semua">
+      <div class="kepala"><h2 id="h-semua">Semua anime</h2><p id="jumlah" role="status">Memuat anime...</p></div>
+      <div class="filters" id="suasana" role="group" aria-label="Pilih suasana"></div>
+      <ul class="rak" id="rak" aria-busy="true"></ul>
+    </section>
+
+    <section class="arc" id="arc" aria-labelledby="h-arc">
+      <div class="art" id="arc-art" aria-hidden="true"></div>
+      <div class="tegak" lang="ja" aria-hidden="true">まだ見ぬ世界へ</div>
+      <div class="wrap" id="arc-isi"><h2 id="h-arc">Arc baru sudah dimulai</h2><p>Bikin rak, tandai episode terakhirmu, besok tinggal lanjut.</p><a href="register.html" class="btn light">Bikin rak</a></div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <footer>
+    <div class="wrap">
+      <img src="assets/logo-light.webp" alt="FlipPlay" style="height:34px;width:auto">
+      <ul><li><a href="index.html">Beranda</a></li><li><a href="dunia.html">Pemain</a></li><li><a href="galeri.html">Jadwal</a></li><li><a href="jurnal.html">Rekomendasi</a></li><li><a href="vibegrid.html">Cari</a></li><li><a href="koleksi.html">Koleksi</a></li></ul>
+      <p>Data drama dari <a href="https://www.tvmaze.com" target="_blank" rel="noopener">TVMaze</a>, anime dan donghua dari <a href="https://anilist.co" target="_blank" rel="noopener">AniList</a>.</p>
+    </div>
+  </footer>
+  <script src="assets/config.js"></script>
+  <script src="assets/common.js"></script>
+  <script src="assets/auth.js"></script>
+  <script src="assets/panel.js"></script>
+  <script src="assets/ink.js"></script>
+  <script>
+    let anime = [], shelf = [], me = null, mood = "";
+    const pics = new Map(); // id judul: gambar dari AniList
+    const detail = (m) => `koleksi.html#judul-${m.id}`;
+    const inShelf = (id) => shelf.some((x) => x.id === id);
+    const addButton = (m, look = "") => `<button class="btn${look}" type="button" data-add="${m.id}"${inShelf(m.id) ? " disabled" : ""}>${inShelf(m.id) ? "Sudah di rak" : "Tambah ke rak"}</button>`;
+    const picture = (m) => { const url = m.cover_url || pics.get(m.id)?.cover; return url ? `<img class="manga" src="${esc(url)}" alt="" loading="lazy" decoding="async">` : ""; };
+
+    // Layar sentuh tidak punya kursor: poster berwarna saat lewat di tengah layar
+    const touch = matchMedia("(hover:none)").matches && new IntersectionObserver((list) => list.forEach((e) => e.target.classList.toggle("warna", e.isIntersecting)), { rootMargin: "-30% 0px -30% 0px" });
+
+    // ---------- Semua anime (GET /media?type=anime) ----------
+    const drawList = () => {
+      const list = anime.filter((m) => !mood || m.aura === mood);
+      $("jumlah").textContent = `${list.length} anime${mood ? `, suasana ${auraLabel[mood].toLowerCase()}` : ""}.`;
+      $("rak").innerHTML = list.map((m) => `<li class="kartu"><a class="gambar" href="${detail(m)}" tabindex="-1" aria-hidden="true"><b>${esc(m.title)}</b>${picture(m)}${m.rating ? `<span class="skor">★ ${m.rating}</span>` : ""}</a>
+        <h3><a href="${detail(m)}">${esc(m.title)}</a></h3><p>${esc(m.genre)}, ${m.total} episode${m.studio ? `<br>${esc(m.studio.name)}` : ""}</p>${addButton(m)}</li>`).join("")
+        || '<li class="penuh">Belum ada anime. Judul yang ditambah admin muncul di sini.</li>';
+      if (touch) { touch.disconnect(); $("rak").querySelectorAll(".kartu").forEach((k) => touch.observe(k)); }
+    };
+    const drawMoods = () => {
+      const have = Object.keys(auraLabel).filter((a) => anime.some((m) => m.aura === a));
+      $("suasana").innerHTML = have.length > 1 ? ["", ...have].map((a) => `<button class="btn" type="button" data-mood="${a}" aria-pressed="${a === mood}">${a ? auraLabel[a] : "Semua"}</button>`).join("") : "";
+    };
+    $("suasana").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-mood]"); if (!b) return;
+      mood = b.dataset.mood; $("suasana").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b)); drawList();
+    });
+
+    // ---------- Satu pilihan, ganti tiap hari dari lima rating tertinggi ----------
+    const drawPick = () => {
+      const top = anime.filter((m) => m.synopsis).sort((a, b) => b.rating - a.rating).slice(0, 5), m = top[today % top.length];
+      if (!m) return;
+      $("pilihan").classList.remove("hidden");
+      $("p-gambar").innerHTML = picture(m); if (touch) touch.observe($("p-gambar"));
+      $("p-judul").textContent = m.title;
+      $("p-info").textContent = [m.genre, `${m.total} episode`, m.rating && `★\u00a0${m.rating}`].filter(Boolean).join(", ");
+      $("p-sinopsis").textContent = m.synopsis;
+      $("p-aksi").innerHTML = addButton(m, " solid") + `<a class="btn" href="${detail(m)}">Lihat detail</a>`;
+    };
+
+    // ---------- Rak: anime yang sedang ditonton (GET /users/{id}/collection) ----------
+    const drawArc = () => {
+      if (!me) return;
+      const mine = shelf.filter((m) => m.type === "anime"), going = mine.filter((m) => m.collection.status !== "completed").slice(0, 4);
+      $("arc-isi").innerHTML = going.length
+        ? `<h2 id="h-arc">Arc terakhirmu</h2><ul>${going.map((m) => `<li><a href="koleksi.html#rak-${m.id}"><span>${esc(m.title)}</span><span>${m.collection.progress} dari ${m.total}</span></a></li>`).join("")}</ul><a href="koleksi.html" class="btn light">Lanjut catat</a>`
+        : `<h2 id="h-arc">Arc baru sudah dimulai</h2><p>${mine.length ? "Semua anime di rakmu sudah tamat. Pilih yang baru." : "Belum ada anime di rakmu. Pilih satu, lalu tekan Tambah ke rak."}</p><a href="#semua" class="btn light">Pilih anime</a>`;
+    };
+    const loadShelf = async () => { shelf = (await getData(`/users/${me.id}/collection`)).data; };
+
+    document.addEventListener("click", async (e) => {
+      const b = e.target.closest("[data-add]"); if (!b) return;
+      if (!me) { sessionStorage.setItem("mau", b.dataset.add); return goTo("login.html", "Masuk dulu, nanti judulnya langsung ditambahkan ke rakmu."); }
+      const same = document.querySelectorAll(`[data-add="${b.dataset.add}"]`), say = (text, off) => same.forEach((x) => { x.textContent = text; x.disabled = off; });
+      say("Menyimpan...", true);
+      const r = await api(`/users/${me.id}/collection`, { method: "POST", body: JSON.stringify({ media_id: +b.dataset.add }) }).catch(() => ({ ok: false, body: { message: NO_SERVER } }));
+      toast(r.ok ? `"${r.body.data.title}" masuk rak.` : r.body?.message ?? "Judul gagal ditambahkan. Coba lagi.", !r.ok);
+      r.ok || r.status === 409 ? say("Sudah di rak", true) : say("Tambah ke rak", false);
+      if (r.ok) { await loadShelf().catch(() => {}); drawArc(); }
+    });
+
+    // ---------- Gambar dari AniList. Disimpan 7 hari, karena tiap judul memakan jatah (30 per menit) ----------
+    const loadPics = async () => {
+      for (let i = 0; i < anime.length; i += 10) {
+        const part = anime.slice(i, i + 10);
+        const d = await cached(localStorage, "gambar-anime:" + part.map((m) => m.title).join("|"), 7 * DAY * 1000, () => gql("{" + part.map((m, n) => `t${n}: Page(perPage:1){ media(search:${JSON.stringify(m.title)}, type:ANIME, sort:POPULARITY_DESC, isAdult:false){ title{romaji english} bannerImage coverImage{extraLarge} } }`).join(" ") + "}"));
+        part.forEach((m, n) => {
+          const a = d[`t${n}`]?.media[0]; if (!a) return;
+          // Banner hanya dipakai kalau namanya memang cocok, supaya judul di layar tidak salah gambar
+          const plain = (t) => titleKey("", t ?? ""), same = [a.title.english, a.title.romaji].some((t) => plain(t).includes(plain(m.title)));
+          pics.set(m.id, { cover: a.coverImage?.extraLarge, banner: same && a.bannerImage });
+        });
+      }
+    };
+
+    // ---------- Banner: hitam putih, lalu disapu kuas jadi berwarna ----------
+    let paused = calm;
+    const startHero = () => {
+      const list = anime.filter((m) => pics.get(m.id)?.banner).sort((a, b) => b.rating - a.rating).slice(0, 10);
+      if (!list.length) return;
+      const art = $("art"), ink = inkHero($(innerWidth > 900 ? "hero" : "bingkai"), $("ink"));
+      let at = today % list.length;
+      const show = async () => {
+        const m = list[at], url = pics.get(m.id).banner, img = new Image(); img.src = url;
+        try { await img.decode(); } catch { return; }
+        art.style.opacity = 0;
+        setTimeout(() => {
+          art.style.backgroundImage = `url("${url}")`; art.style.opacity = ""; ink(url);
+          $("layar").classList.remove("hidden"); $("layar-judul").textContent = `Di layar: ${m.title}`; $("layar-judul").href = detail(m);
+        }, calm ? 0 : 700);
+      };
+      show();
+      setInterval(() => { if (!paused && !document.hidden && scrollY < innerHeight) { at = (at + 1) % list.length; show(); } }, 8000);
+      if (list.length > 1) $("arc-art").style.backgroundImage = `url("${pics.get(list[(at + 1) % list.length].id).banner}")`;
+      const label = () => { $("jeda").textContent = paused ? "Putar" : "Jeda"; document.body.classList.toggle("jeda", paused); };
+      $("jeda").addEventListener("click", () => { paused = !paused; label(); }); label();
+    };
+
+    (async () => {
+      $("rak").innerHTML = '<li class="skel"><i class="s-cover"></i><i class="s-line"></i><i class="s-line"></i></li>'.repeat(8);
+      try {
+        for (let p = 1, last = 1; p <= last; p++) { const { data, meta } = await getData(`/media?type=anime&per_page=50&page=${p}`); anime.push(...data); last = meta.last_page; }
+        me = await meReady; if (me) await loadShelf();
+      } catch (e) {
+        $("jumlah").textContent = "";
+        $("rak").innerHTML = `<li class="penuh" role="alert">${esc(e.message)} <button class="btn" type="button" onclick="location.reload()">Coba lagi</button></li>`;
+        return $("rak").removeAttribute("aria-busy");
+      }
+      $("rak").removeAttribute("aria-busy");
+      drawMoods(); drawList(); drawPick(); drawArc();
+      try { await loadPics(); } catch (e) { console.warn("Gambar AniList gagal dimuat:", e); } // judulnya tetap tampil
+      if (pics.size) { drawList(); drawPick(); startHero(); }
+    })();
+  </script>
+</body>
+</html>

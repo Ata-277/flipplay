@@ -1,0 +1,23 @@
+$kind: http-request
+url: "{{base_url}}/media"
+method: POST
+headers:
+  Accept: application/json
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "title": "Solo Leveling",
+      "type": "anime",
+      "genre": "Aksi",
+      "aura": "energy",
+      "total": 12,
+      "rating": 8.3,
+      "studio_id": 2
+    }
+scripts:
+  - type: afterResponse
+    code: pm.test("Status 201", () => pm.response.to.have.status(201));
+    language: text/javascript
+order: 1000

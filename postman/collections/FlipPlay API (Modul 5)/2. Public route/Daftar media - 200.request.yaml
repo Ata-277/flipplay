@@ -1,0 +1,14 @@
+$kind: http-request
+url: "{{base_url}}/media"
+method: GET
+headers:
+  Accept: application/json
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status 200", () => pm.response.to.have.status(200));
+      if (pm.response.code === 200) pm.collectionVariables.set("media_id", pm.response.json().data[0].id);
+    language: text/javascript
+order: 1000

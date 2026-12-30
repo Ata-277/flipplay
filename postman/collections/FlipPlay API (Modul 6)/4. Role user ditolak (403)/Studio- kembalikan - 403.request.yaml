@@ -1,0 +1,15 @@
+$kind: http-request
+name: "Studio: kembalikan - 403"
+url: "{{base_url}}/creator-studio/media/{{media_id}}/restore"
+method: POST
+headers:
+  Accept: application/json
+auth:
+  type: bearer
+  credentials:
+    token: "{{user_token}}"
+scripts:
+  - type: afterResponse
+    code: pm.test("Status 403", () => pm.response.to.have.status(403));
+    language: text/javascript
+order: 8000

@@ -1,0 +1,21 @@
+$kind: http-request
+url: "{{base_url}}/creator-studio/studios"
+method: POST
+headers:
+  Accept: application/json
+body:
+  type: json
+  content: |-
+    {
+      "name": "{{new_studio_name}}",
+      "country": "Korea"
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{creator_token}}"
+scripts:
+  - type: afterResponse
+    code: pm.test("Status 422", () => pm.response.to.have.status(422));
+    language: text/javascript
+order: 2000

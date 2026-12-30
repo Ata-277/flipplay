@@ -1,0 +1,3 @@
+$kind: collection
+description: Setelah logout, token lama harus ditolak.
+order: 9000

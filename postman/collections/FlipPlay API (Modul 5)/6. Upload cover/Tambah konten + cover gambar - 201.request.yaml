@@ -1,0 +1,42 @@
+$kind: http-request
+url: "{{base_url}}/creator-studio/media"
+method: POST
+headers:
+  Accept: application/json
+body:
+  type: formdata
+  content:
+    - type: text
+      key: title
+      value: Cover {{$timestamp}}
+    - type: text
+      key: type
+      value: anime
+    - type: text
+      key: genre
+      value: Aksi
+    - type: text
+      key: aura
+      value: energy
+    - type: text
+      key: total
+      value: "12"
+    - type: text
+      key: rating
+      value: "8.3"
+    - type: file
+      key: cover
+      src:
+        - /C:/semester 5/Praktikum web/modul 1 demo/flipplay-api/postman-files/cover.png
+auth:
+  type: bearer
+  credentials:
+    token: "{{creator_token}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status 201", () => pm.response.to.have.status(201));
+      if (pm.response.code === 201) pm.collectionVariables.set("cover_id", pm.response.json().data.id);
+      if (pm.response.code === 201) pm.collectionVariables.set("cover_url", pm.response.json().data.cover_url);
+    language: text/javascript
+order: 1000

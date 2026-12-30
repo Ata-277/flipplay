@@ -1,0 +1,17 @@
+$kind: collection
+description: "Pengujian semua endpoint FlipPlay. Jalankan backend (php artisan serve), lalu Run collection dari atas ke bawah. Alamat API ada di variabel base_url. Akun admin: creator@flipplay.test / password."
+variables:
+  base_url: http://127.0.0.1:8000/api
+  user_token: ""
+  creator_token: ""
+  user_id: ""
+  creator_id: ""
+  new_email: ""
+  media_id: ""
+  studio_id: ""
+  content_id: ""
+  content_title: ""
+  cover_id: ""
+  cover_url: ""
+  new_studio_id: ""
+  new_studio_name: ""

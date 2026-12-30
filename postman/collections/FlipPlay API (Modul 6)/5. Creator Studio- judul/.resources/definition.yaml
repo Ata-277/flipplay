@@ -1,0 +1,4 @@
+$kind: collection
+name: "5. Creator Studio: judul"
+description: Tambah, ubah, hapus, dan kembalikan judul. Token creator.
+order: 5000

@@ -1,0 +1,5 @@
+flipplay-api.tar.gz
+# junction ke folder src di laptop, dibuat ulang saat instalasi
+/flipplay-api/public/src
+.vscode/
+*.log

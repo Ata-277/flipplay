@@ -1,0 +1,20 @@
+$kind: http-request
+url: "{{base_url}}/creator-studio/media/{{content_id}}"
+method: PATCH
+headers:
+  Accept: application/json
+body:
+  type: json
+  content: |-
+    {
+      "rating": 9.5
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{creator_token}}"
+scripts:
+  - type: afterResponse
+    code: pm.test("Status 200", () => pm.response.to.have.status(200));
+    language: text/javascript
+order: 6000

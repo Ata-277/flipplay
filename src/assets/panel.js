@@ -1,0 +1,50 @@
+// Alat bersama Koleksi, Admin, dan Beranda. Dimuat setelah auth.js.
+const $ = (id) => document.getElementById(id);
+const auraLabel = { energy: "Seru", melancholy: "Bikin nangis", binge: "Maraton", isekai: "Dunia lain" };
+
+// Popover: tampil di atas dialog yang sedang terbuka. undo: fungsi untuk tombol Urungkan
+let toastTimer;
+const toast = (msg, bad = false, undo) => {
+  const t = $("toast"); clearTimeout(toastTimer);
+  t.popover = "manual"; if (t.matches(":popover-open")) t.hidePopover();
+  t.textContent = msg; t.classList.toggle("bad", bad);
+  const hide = () => { t.classList.remove("show"); toastTimer = setTimeout(() => t.hidePopover(), 350); };
+  if (undo) { const b = document.createElement("button"); b.type = "button"; b.textContent = "Urungkan"; b.onclick = () => { hide(); undo(); }; t.append(b); }
+  t.showPopover(); t.offsetWidth; t.classList.add("show");
+  toastTimer = setTimeout(hide, undo ? 7000 : bad ? 6500 : 3200);
+};
+
+// Sampul: pakai cover_url dari API. Kalau kosong, cari berdasarkan judul: drama di TVMaze, anime dan donghua di AniList
+// Hasilnya disimpan di browser, karena kedua situs membatasi jumlah permintaan
+let coverCache = new Map();
+try { coverCache = new Map(JSON.parse(localStorage.getItem("covers") ?? "[]")); } catch {}
+const fillCovers = async () => {
+  const els = [...document.querySelectorAll(".cover[data-title]:not([data-done])")];
+  const paint = () => els.forEach((e) => { const url = coverCache.get(e.dataset.title); if (url === undefined || e.dataset.done) return;
+    if (url) { e.style.backgroundImage = `url('${url}')`; e.classList.add("has-art"); } e.dataset.done = 1; });
+  paint();
+  const need = [...new Map(els.map((e) => [e.dataset.title, e.dataset.type]))].filter(([t]) => !coverCache.has(t));
+  const drama = need.filter(([, type]) => type.endsWith("_drama")).map(([t]) => t), anime = need.filter(([, type]) => !type.endsWith("_drama")).map(([t]) => t);
+  const save = (t, url) => { coverCache.set(t, url || ""); try { localStorage.setItem("covers", JSON.stringify([...coverCache])); } catch {} };
+  const jobs = drama.map(async (t) => save(t, (await tvFetch("/singlesearch/shows?q=" + encodeURIComponent(t)).catch((e) => { if (e.message !== "status 404") throw e; return {}; })).image?.original));
+  // Page, bukan Media: satu judul yang tidak ada di AniList tidak menggagalkan judul lain
+  if (anime.length) jobs.push(gql("{" + anime.map((t, i) => `t${i}: Page(perPage:1){ media(search: ${JSON.stringify(t)}, sort: POPULARITY_DESC){ coverImage{ large } } }`).join(" ") + "}")
+    .then((d) => anime.forEach((t, i) => save(t, d[`t${i}`]?.media[0]?.coverImage.large))));
+  jobs.forEach((job) => job.then(paint, (e) => console.warn("Sampul gagal dimuat:", e))); // yang gagal dicoba lagi saat halaman dibuka berikutnya
+};
+// bar: sertakan batang episode. Isinya diatur soak() dari progres di rak
+const coverEl = (m, bar = false) => `<div class="cover"${bar ? ` data-id="${m.id}"` : ""}${m.cover_url ? ` style="background-image:url('${esc(m.cover_url)}')"` : ` data-title="${esc(m.title)}" data-type="${m.type}"`}>${
+  bar ? `<span class="eps${m.total > 60 ? " long" : ""}" style="--n:${m.total}" hidden></span>` : ""}</div>`;
+const soak = (shelf) => {
+  const pct = new Map((shelf ?? []).map((m) => [m.id, m.collection.progress / m.total * 100]));
+  document.querySelectorAll(".cover[data-id]").forEach((c) => {
+    const bar = c.querySelector(".eps"), p = pct.get(+c.dataset.id);
+    bar.hidden = p === undefined; bar.style.setProperty("--p", `${p ?? 0}%`);
+  });
+};
+
+// Dialog tertutup lewat tombol Tutup atau klik di luar. Klik di luar tidak membuang isian yang belum disimpan
+const closeDialogs = () => document.querySelectorAll("dialog[open]").forEach((d) => d.close());
+document.querySelectorAll("dialog").forEach((d) => {
+  d.addEventListener("click", (e) => { if (e.target.closest("[data-close]") || (e.target === d && !d.querySelector("form")?.dataset.dirty)) d.close(); });
+});

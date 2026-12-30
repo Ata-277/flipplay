@@ -1,0 +1,65 @@
+/* ---------- Donghua: cermin yang sama dengan C-drama (cermin.css), tetapi berwarna. Satu warna penegas: merah stempel ---------- */
+@font-face{font-family:"Philosopher";font-weight:700;font-display:swap;src:url(fonts/philosopher.woff2) format("woff2")}
+html[data-dunia=donghua]{--judul:"Philosopher",Georgia,serif;--segel:#b8301f;--ink:#14162a;--ink-2:#2c3050;--paper:#edf0f6;--fog:#d6dcea;--frost:#5c6684;--muted:#454c66;--line:rgba(20,22,42,.24)}
+html[data-dunia=donghua][data-theme=dark]{--ink:#eceefa;--ink-2:#c2c8e0;--paper:#0d0f1e;--bar:#0d0f1e;--fog:#282d48;--field:#171a2e;--muted:#a8b0cc;--line:rgba(236,238,250,.2);--kaca:linear-gradient(165deg,rgba(24,27,50,.76),rgba(13,15,30,.6) 55%,rgba(24,27,50,.7));--isian:rgba(13,15,30,.5)}
+html[data-dunia=donghua][data-theme=dark] :is(.scene,.page-hero){--ink:#eceefa;--ink-2:#c2c8e0;--paper:#0d0f1e}
+html[data-dunia=donghua] :is(h1,h2,h3,.airing time,.hour time,.now time,.shelf .count b,.ask input,.ask label,.face b,.cover[data-title]::after,:is(.scene,.page-hero,.pick) .sub){font-weight:700;letter-spacing:-.01em}
+html[data-dunia=donghua] header.site{--paper:#0d0f1e;background:linear-gradient(180deg,rgba(13,15,30,.8),rgba(13,15,30,.62))}
+html[data-dunia=donghua] :is(footer,.toast,.offline,.last,.pick.flat){background-color:#0d0f1e}
+html[data-dunia=donghua] :is(.ganti div,.cover[data-title]:not(.has-art)){background-color:#171a2e}
+
+/* Merah stempel: papan aksara, pilihan yang aktif, dan tombol utama */
+html[data-dunia=donghua] .tulis span{padding:.2em .22em;color:#fff;background:var(--segel);-webkit-backdrop-filter:none;backdrop-filter:none;border:0;box-shadow:inset 0 0 0 5px var(--segel),inset 0 0 0 7px rgba(255,255,255,.8),0 18px 40px -18px rgba(8,8,24,.7)}
+html[data-dunia=donghua] .pilihan [data-ke][aria-pressed=true]{border-color:var(--segel)}
+html[data-dunia=donghua][data-theme=dark] .pilihan [data-ke][aria-pressed=true]{border-color:#e4604d}
+.tulis span:empty{display:none}
+html[data-dunia=donghua] main .page-hero .who .btn.btn.btn,html[data-dunia=donghua] .btn.play{background:var(--segel);border-color:var(--segel);color:#fff}
+html[data-dunia=donghua] main .page-hero .who .btn.btn.btn:hover,html[data-dunia=donghua] .btn.play:hover{background:#96230f;border-color:#96230f}
+
+/* Foto tetap berwarna */
+html[data-dunia=donghua] .last .bg{filter:none}
+html[data-dunia=donghua] .pick:not(.flat)::before{-webkit-backdrop-filter:none;backdrop-filter:none}
+html[data-dunia=donghua] main::after{background-image:url(donghua/roh.webp);background-position:center 60%}
+
+/* Katalog dan folder tema */
+html[data-dunia=donghua] .benda{position:relative;z-index:1;width:min(1144px,calc(100% - 40px));max-width:none;margin:64px auto 0;padding:0}
+.benda .sec-head{margin-top:0}
+html[data-dunia=donghua] #search-input{padding:16px 18px;font-size:21px}
+html[data-dunia=donghua] div.benda,html[data-dunia=donghua] .controls .benda{width:auto;margin:14px 0 48px}
+.controls .benda .sec-head{padding-top:32px}.benda .lebih{margin-top:14px}
+html[data-dunia=donghua] .benda .btn[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.bento{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:180px;grid-auto-flow:dense;gap:10px;margin:18px 0 0;padding:0;list-style:none}
+.bento li:nth-child(5n+1):nth-last-child(n+5){grid-area:span 2/span 2}
+.bento li:nth-child(10n+6):nth-last-child(n+5){grid-column:3/span 2}
+.bento button{position:relative;display:block;width:100%;height:100%;padding:0;border:0;overflow:hidden;background:#171a2e;color:#fff;text-align:left;cursor:pointer}
+.bento img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:scale .7s cubic-bezier(.22,1,.36,1)}
+.bento button::after{content:"";position:absolute;inset:35% 0 0;background:linear-gradient(transparent,rgba(10,11,28,.88))}
+.bento :is(b,small){position:absolute;z-index:1;left:14px;right:14px}
+.bento b{bottom:12px;font:700 19px/1.15 var(--judul)}
+.bento small{display:none;bottom:14px;font-size:15px;line-height:1.35}
+.bento li:nth-child(5n+1):nth-last-child(n+5) small{display:block}
+.bento li:nth-child(5n+1):nth-last-child(n+5) b{bottom:40px;font-size:27px}
+.bento span{position:absolute;z-index:1;top:12px;right:12px;padding:5px 4px;writing-mode:vertical-rl;background:var(--segel);font:400 19px/1 "Kuas Cina",serif}
+.bento button:is(:hover,:focus-visible) img{scale:1.05}
+:is(.bento,.folder) button:focus-visible{outline:3px solid var(--segel);outline-offset:3px}
+.folder{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:22px}
+.folder button{display:flex;flex-direction:column;align-items:stretch;padding:0 0 14px;border:0;border-bottom:3px solid var(--line);background:none;color:inherit;text-align:left;cursor:pointer}
+.folder button[aria-pressed=true]{border-color:var(--segel)}
+.folder :is(b,small,i){display:block}
+.folder b{font:700 23px/1.15 var(--judul)}
+.folder small{margin-top:4px;font-size:16px;color:var(--muted)}.folder i{font-style:normal;font-size:15px}
+.folder i{margin-top:auto;padding-top:6px}
+.tumpuk{position:relative;display:block;flex:none;height:190px;margin-bottom:14px}
+.tumpuk img{position:absolute;left:0;bottom:0;width:86%;height:86%;object-fit:cover;box-shadow:0 0 0 2px var(--paper);transition:translate .4s cubic-bezier(.22,1,.36,1)}
+.tumpuk img:nth-child(1){z-index:2}.tumpuk img:nth-child(2){z-index:1;translate:8% -8%}.tumpuk img:nth-child(3){translate:16% -16%}
+.folder button:is(:hover,[aria-pressed=true]) img:nth-child(1){translate:0 3px}
+
+@media (max-width:900px){
+  .bento{grid-template-columns:1fr 1fr;grid-auto-rows:150px}
+  .bento li:nth-child(10n+6):nth-last-child(n+5){grid-column:1/span 2}
+  .bento li:nth-child(5n+1):nth-last-child(n+5) b{bottom:58px;font-size:23px}
+  .folder{grid-template-columns:1fr}
+  .folder button{display:grid;grid-template-columns:130px 1fr;column-gap:16px;align-content:center}
+  .tumpuk{grid-row:1/4;height:96px;margin:0}.folder b{align-self:end;font-size:20px}
+}
+@media (prefers-reduced-motion:reduce){:is(.bento,.tumpuk) img{transition:none}}

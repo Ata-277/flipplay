@@ -1,0 +1,14 @@
+$kind: http-request
+url: "{{base_url}}/media?type=anime&aura=isekai"
+method: GET
+headers:
+  Accept: application/json
+  Content-Type: application/json
+queryParams:
+  type: anime
+  aura: isekai
+scripts:
+  - type: afterResponse
+    code: pm.test("Status 200", () => pm.response.to.have.status(200));
+    language: text/javascript
+order: 4000

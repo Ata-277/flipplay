@@ -1,0 +1,14 @@
+$kind: http-request
+url: "{{base_url}}/media?aura=energy"
+method: GET
+headers:
+  Accept: application/json
+queryParams:
+  aura: energy
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: pm.test("Status 200", () => pm.response.to.have.status(200));
+    language: text/javascript
+order: 3000

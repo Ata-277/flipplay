@@ -1,0 +1,15 @@
+$kind: collection
+description: ""
+variables:
+  base_url: http://127.0.0.1:8000/api
+  user_token: ""
+  creator_token: ""
+  user_id: ""
+  creator_id: ""
+  new_email: ""
+  media_id: ""
+  studio_id: ""
+  content_id: ""
+  content_title: ""
+  cover_id: ""
+  cover_url: ""

@@ -1,0 +1,23 @@
+$kind: http-request
+url: "{{base_url}}/auth/register"
+method: POST
+headers:
+  Accept: application/json
+body:
+  type: json
+  content: |-
+    {
+      "name": "Budi",
+      "email": "budi{{$timestamp}}@flipplay.test",
+      "password": "kucing naik sepeda",
+      "role": "creator"
+    }
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status 201", () => pm.response.to.have.status(201));
+      if (pm.response.code === 201) pm.collectionVariables.set("new_email", pm.response.json().data.email);
+    language: text/javascript
+order: 1000

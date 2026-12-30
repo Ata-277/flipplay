@@ -1,0 +1,29 @@
+/* Tombol tema */
+.theme-btn{flex:none;display:grid;place-items:center;width:44px;height:44px;margin-left:22px;border:1.5px solid var(--ink);background:var(--ink);color:var(--paper);cursor:pointer}
+.theme-btn:hover{background:transparent;color:var(--ink)}
+.theme-btn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;grid-area:1/1;transition:opacity .25s ease-in-out,filter .25s ease-in-out,transform .25s ease-in-out}
+.theme-btn .sun,html[data-theme=dark] .theme-btn .moon{opacity:0;filter:blur(2px);transform:scale(.25)}
+html[data-theme=dark] .theme-btn .sun{opacity:1;filter:none;transform:none}
+header.site .menu{margin-left:auto}
+@media (max-width:900px){#menu-btn{margin-left:auto}.theme-btn{margin-left:10px}}
+
+/* Mode gelap: tukar warna dasar. Mode terang tidak disentuh. */
+html[data-theme=dark]{
+  color-scheme:dark; scrollbar-color:#3d545e #0d171c;
+  --ink:#e4eaea; --ink-2:#c5d0d4; --paper:#0d171c; --fog:#263a44; --muted:#9db0b7;
+  --field:#14232b; --line:rgba(228,234,234,.18); --bar:#0d171c; --err:#f2a3a3; --err-bg:#35191c;
+}
+/* Panel yang memang gelap di mode terang tetap gelap */
+html[data-theme=dark] :is(.page-hero,.scene,.strip,.shot,.face,.last,.cd-card,.dlg-head,.toast,.offline,.note.err,.skip,.btn.danger,footer){
+  --ink:#14232b; --ink-2:#22343d; --paper:#eef0ed; --muted:#9db0b7;
+}
+html[data-theme=dark] :is(.cover,.poster>img){--ink-2:#22343d}
+html[data-theme=dark] header.site img{content:url(logo-light.webp)}
+html[data-theme=dark] dialog{--field:#0d171c;background:#14232b}
+html[data-theme=dark] .dlg-head{--ink:#22343d}
+html[data-theme=dark] .btn.danger:not(:hover,.armed){border-color:var(--err);color:var(--err)}
+
+/* Tombol Masuk dan Keluar di menu */
+.menu .auth-link{display:inline-block;padding:8px 14px;border:1.5px solid var(--ink);background:none;color:var(--ink);font-weight:600;font-size:16px;cursor:pointer}
+.menu .auth-link:is(:hover,[aria-current]){background:var(--ink);color:var(--paper)}
+@media (min-width:901px) and (max-width:1100px){header.site .menu{gap:18px}}

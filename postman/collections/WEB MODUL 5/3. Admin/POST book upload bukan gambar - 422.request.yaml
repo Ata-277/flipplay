@@ -1,0 +1,30 @@
+$kind: http-request
+url: "{{base_url}}/api/books"
+method: POST
+headers:
+  Accept: application/json
+body:
+  type: formdata
+  content:
+    - type: text
+      key: title
+      value: File Salah
+      disabled: false
+    - type: text
+      key: author
+      value: X
+      disabled: false
+    - type: file
+      key: file_path
+      src:
+        - /C:/semester 5/Praktikum web/modul4 Codelab/CODELAB-4-WEB/postman-files/bukan-gambar.txt
+      disabled: false
+auth:
+  type: bearer
+  credentials:
+    token: "{{admin_token}}"
+scripts:
+  - type: afterResponse
+    code: pm.test('Status 422', () => pm.response.to.have.status(422));
+    language: text/javascript
+order: 5000

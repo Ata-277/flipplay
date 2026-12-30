@@ -1,0 +1,18 @@
+$kind: http-request
+name: media_id tidak ada -> 422
+url: "{{base_url}}/users/{{user_id}}/collection"
+method: POST
+headers:
+  Accept: application/json
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "media_id": 9999
+    }
+scripts:
+  - type: afterResponse
+    code: pm.test("Status 422", () => pm.response.to.have.status(422));
+    language: text/javascript
+order: 6000

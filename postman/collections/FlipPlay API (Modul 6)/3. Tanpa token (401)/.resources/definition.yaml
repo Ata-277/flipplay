@@ -1,0 +1,3 @@
+$kind: collection
+description: Semua endpoint yang dilindungi harus menolak request tanpa token.
+order: 3000

@@ -1,0 +1,17 @@
+$kind: http-request
+url: "{{base_url}}/users/{{user_id}}/collection/1"
+method: PATCH
+headers:
+  Accept: application/json
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "progress": 28
+    }
+scripts:
+  - type: afterResponse
+    code: pm.test("Status 200", () => pm.response.to.have.status(200));
+    language: text/javascript
+order: 7000

@@ -1,0 +1,4 @@
+$kind: collection
+name: "6. Creator Studio: studio"
+description: Tambah, ubah, dan hapus studio. Token creator.
+order: 6000

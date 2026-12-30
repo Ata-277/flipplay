@@ -1,0 +1,3 @@
+$kind: collection
+description: FormData dengan file dari folder postman-files. Pilih ulang filenya kalau proyek dipindah ke komputer lain.
+order: 7000

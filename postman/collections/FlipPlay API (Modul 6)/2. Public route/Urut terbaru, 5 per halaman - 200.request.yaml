@@ -1,0 +1,16 @@
+$kind: http-request
+url: "{{base_url}}/media?sort=latest&per_page=5&page=1"
+method: GET
+headers:
+  Accept: application/json
+queryParams:
+  sort: latest
+  per_page: "5"
+  page: "1"
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: pm.test("Status 200", () => pm.response.to.have.status(200));
+    language: text/javascript
+order: 4000

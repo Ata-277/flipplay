@@ -1,0 +1,26 @@
+$kind: http-request
+url: "{{base_url}}/creator-studio/media/{{cover_id}}"
+method: POST
+headers:
+  Accept: application/json
+body:
+  type: formdata
+  content:
+    - type: text
+      key: _method
+      value: PATCH
+    - type: file
+      key: cover
+      src:
+        - /C:/semester 5/Praktikum web/modul 1 demo/flipplay-api/postman-files/cover-baru.png
+auth:
+  type: bearer
+  credentials:
+    token: "{{creator_token}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status 200", () => pm.response.to.have.status(200));
+      if (pm.response.code === 200) pm.collectionVariables.set("cover_url", pm.response.json().data.cover_url);
+    language: text/javascript
+order: 2000

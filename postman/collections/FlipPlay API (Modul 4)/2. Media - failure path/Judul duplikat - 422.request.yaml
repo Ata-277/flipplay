@@ -1,0 +1,22 @@
+$kind: http-request
+name: Judul duplikat -> 422
+url: "{{base_url}}/media"
+method: POST
+headers:
+  Accept: application/json
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "title": "Jujutsu Kaisen",
+      "type": "anime",
+      "genre": "Aksi",
+      "aura": "energy",
+      "total": 47
+    }
+scripts:
+  - type: afterResponse
+    code: pm.test("Status 422", () => pm.response.to.have.status(422));
+    language: text/javascript
+order: 2000

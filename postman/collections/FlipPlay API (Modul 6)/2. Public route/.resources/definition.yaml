@@ -1,0 +1,3 @@
+$kind: collection
+description: Bisa diakses tanpa token.
+order: 2000

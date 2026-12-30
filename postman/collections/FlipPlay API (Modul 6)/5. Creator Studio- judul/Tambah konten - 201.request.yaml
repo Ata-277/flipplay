@@ -1,0 +1,28 @@
+$kind: http-request
+url: "{{base_url}}/creator-studio/media"
+method: POST
+headers:
+  Accept: application/json
+body:
+  type: json
+  content: |-
+    {
+      "title": "Konten {{$timestamp}}",
+      "type": "anime",
+      "genre": "Aksi",
+      "aura": "energy",
+      "total": 12,
+      "rating": 8.3
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{creator_token}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status 201", () => pm.response.to.have.status(201));
+      if (pm.response.code === 201) pm.collectionVariables.set("content_id", pm.response.json().data.id);
+      if (pm.response.code === 201) pm.collectionVariables.set("content_title", pm.response.json().data.title);
+    language: text/javascript
+order: 2000

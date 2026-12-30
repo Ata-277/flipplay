@@ -1,0 +1,32 @@
+$kind: http-request
+url: "{{base_url}}/api/books"
+method: POST
+headers:
+  Accept: application/json
+body:
+  type: formdata
+  content:
+    - type: text
+      key: title
+      value: Kungfu Panda
+      disabled: false
+    - type: text
+      key: author
+      value: He Who Must Not Be Named
+      disabled: false
+    - type: file
+      key: file_path
+      src:
+        - /C:/semester 5/Praktikum web/modul4 Codelab/CODELAB-4-WEB/postman-files/cover-test.jpg
+      disabled: false
+auth:
+  type: bearer
+  credentials:
+    token: "{{admin_token}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status 201', () => pm.response.to.have.status(201));
+      pm.test('Ada file_url', () => pm.expect(pm.response.json().data.file_url).to.be.a('string'));
+    language: text/javascript
+order: 4000

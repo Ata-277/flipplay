@@ -1,0 +1,18 @@
+$kind: http-request
+name: Tambah lagi (duplikat) -> 409
+url: "{{base_url}}/users/{{user_id}}/collection"
+method: POST
+headers:
+  Accept: application/json
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "media_id": 1
+    }
+scripts:
+  - type: afterResponse
+    code: pm.test("Status 409", () => pm.response.to.have.status(409));
+    language: text/javascript
+order: 5000

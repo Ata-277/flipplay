@@ -1,0 +1,15 @@
+# Use this workspace to collaborate
+workspace:
+  id: 36b79055-607a-40f6-87c9-7d479181de77
+
+localResources:
+  collections: []
+
+# Each entry here maps a local resource to one or more corresponding objects in Postman Cloud
+
+cloudResources:
+  collections:
+    ../postman/collections/FlipPlay API (Modul 4): 99a78e75-b369-45bd-9eba-c8d378a5d8e7
+    ../postman/collections/WEB MODUL 5: 370bfaa1-7c51-4900-a7d2-25971819c09d
+    ../postman/collections/FlipPlay API (Modul 5): 853e0a4a-6611-4d1e-8f32-13df65ac212d
+    ../postman/collections/FlipPlay API (Modul 6): 1d0da561-2aa9-47a8-951c-bbc436fac02c
