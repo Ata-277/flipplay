@@ -57,7 +57,7 @@ const BUTIR = {
       });
       while (gulungan.children.length > baru.length) gulungan.lastChild.remove();
       while (gulungan.children.length < baru.length) gulungan.append(document.createElement("i"));
-      baru.forEach((p, i) => { const g = gulungan.children[i], gambar = `url("${alamat(p.tempat)}")`; g.style.top = `${p.atas}px`; g.style.height = `${p.tinggi}px`; if (g.style.backgroundImage !== gambar) g.style.backgroundImage = gambar; });
+      baru.forEach((p, i) => { const g = gulungan.children[i], gambar = `url("${alamat(p.tempat)}")`; g.style.top = `${p.atas}px`; g.style.height = `${p.tinggi}px`; if (g.dataset.bg !== gambar) { g.dataset.bg = gambar; bgSoon.observe(g); } });
       petak = baru;
     };
     new ResizeObserver(gelar).observe(main); gelar();

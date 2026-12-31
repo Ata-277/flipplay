@@ -5,15 +5,28 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StudioRequest;
 use App\Http\Resources\MediaResource;
 use App\Http\Resources\StudioResource;
+use App\Models\Media;
 use App\Models\Studio;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Validation\Rule;
 
 class StudioController extends Controller
 {
-    public function index(): AnonymousResourceCollection
+    // ?type=anime: hanya studio yang punya judul di dunia itu. Studio jarang berubah, jadi disimpan 10 menit
+    public function index(Request $request): JsonResponse
     {
-        return StudioResource::collection(Studio::withCount('media')->orderBy('name')->get());
+        $request->validate(['type' => ['nullable', Rule::in(Media::TYPES)]]);
+        $type = $request->query('type');
+
+        return response()->json(['data' => Cache::remember("studios.{$type}", 600, fn () => StudioResource::collection(
+            Studio::withCount('media')
+                ->when($type, fn ($q) => $q->whereHas('media', fn ($m) => $m->ofType($type)))
+                ->orderBy('name')
+                ->get()
+        )->resolve())]);
     }
 
     public function media(Studio $studio): AnonymousResourceCollection

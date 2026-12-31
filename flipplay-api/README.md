@@ -360,8 +360,9 @@ Kolom **Auth** berisi "Ya" berarti wajib mengirim header `Authorization: Bearer 
 | Method | Endpoint | Auth | Role | Deskripsi |
 |---|---|---|---|---|
 | GET | `/media` | Tidak | - | Daftar judul, bisa dicari, disaring, dan dibagi per halaman |
+| GET | `/media/counts` | Tidak | - | Jumlah judul tiap tipe |
 | GET | `/media/{id}` | Tidak | - | Detail satu judul beserta studio dan jumlah penyimpannya |
-| GET | `/studios` | Tidak | - | Daftar studio beserta jumlah judulnya |
+| GET | `/studios` | Tidak | - | Daftar studio beserta jumlah judulnya. `?type=anime`: hanya studio yang punya judul tipe itu |
 | GET | `/studios/{id}/media` | Tidak | - | Semua judul milik satu studio |
 
 Parameter `GET /media`:
@@ -383,6 +384,15 @@ Parameter `GET /media`:
 | POST | `/users/{id}/collection` | Ya | pemilik | Menambah judul ke rak. Isi: `media_id`, `progress` (opsional) |
 | PATCH | `/users/{id}/collection/{media_id}` | Ya | pemilik | Mengubah episode terakhir yang ditonton. Isi: `progress` |
 | DELETE | `/users/{id}/collection/{media_id}` | Ya | pemilik | Mengeluarkan judul dari rak |
+
+### Ulasan (UAP)
+
+| Method | Endpoint | Auth | Role | Deskripsi |
+|---|---|---|---|---|
+| GET | `/media/{id}/reviews` | Tidak | - | Semua ulasan satu judul beserta nama penulisnya |
+| POST | `/media/{id}/reviews` | Ya | semua | Menulis ulasan. Isi: `content` (10 sampai 500 karakter). Sudah pernah mengulas: 409 |
+| PATCH | `/reviews/{id}` | Ya | pemilik ulasan | Mengubah ulasan. Isi: `content` |
+| DELETE | `/reviews/{id}` | Ya | pemilik ulasan | Menghapus ulasan |
 
 ### Creator Studio (Admin)
 
@@ -458,6 +468,8 @@ Validasi gagal (`422`), pesannya per kolom:
 1. Buka Postman, pilih **Import**, lalu pilih `FlipPlay-Modul6.postman_collection.json`.
 2. Pastikan backend sudah jalan.
 3. Jalankan seluruh isi collection dari atas ke bawah lewat **Run collection**. Token tersimpan otomatis setelah request login.
+
+Fitur ulasan (UAP) punya collection sendiri: `FlipPlay-UAP.postman_collection.json`. Cara menjalankannya sama.
 
 Folder 7 (upload sampul) memakai file dari `postman-files`. Kalau proyek dipindah ke komputer lain, pilih ulang filenya di tab **Body**.
 

@@ -255,4 +255,49 @@ class CreatorStudioTest extends TestCase
         $this->patchJson("$url/$id", ['rating' => 8])->assertOk();
         $this->patchJson("$url/$id", ['type' => 'donghua', 'studio_id' => null])->assertOk();
     }
+
+    public function test_studio_dan_jumlah_judul_di_cache_ikut_berubah(): void
+    {
+        $this->actingAs(User::factory()->creator()->create(), 'api');
+        $jepang = Studio::factory()->create(['name' => 'Bones', 'country' => 'Jepang'])->id;
+        Studio::factory()->create(['name' => 'tvN', 'country' => 'Korea']);
+
+        $this->getJson('/api/studios?type=anime')->assertJsonCount(0, 'data');
+        $this->getJson('/api/media/counts')->assertOk()->assertJsonMissingPath('data.anime');
+
+        $id = $this->postJson('/api/creator-studio/media', $this->media(['studio_id' => $jepang]))->json('data.id');
+        $this->getJson('/api/studios?type=anime')->assertJsonCount(1, 'data')->assertJsonPath('data.0.name', 'Bones');
+        $this->getJson('/api/studios?type=k_drama')->assertJsonCount(0, 'data');
+        $this->getJson('/api/studios')->assertJsonCount(2, 'data');
+        $this->getJson('/api/media/counts')->assertJsonPath('data.anime', 1);
+
+        $this->patchJson("/api/creator-studio/studios/$jepang", ['name' => 'Bones Film', 'country' => 'Jepang'])->assertOk();
+        $this->getJson('/api/studios?type=anime')->assertJsonPath('data.0.name', 'Bones Film');
+
+        $this->deleteJson("/api/creator-studio/media/$id")->assertOk();
+        $this->getJson('/api/studios?type=anime')->assertJsonCount(0, 'data');
+        $this->postJson("/api/creator-studio/media/$id/restore")->assertOk();
+        $this->getJson('/api/studios?type=anime')->assertJsonCount(1, 'data');
+        $this->getJson('/api/studios?type=drama')->assertUnprocessable();
+    }
+
+    public function test_jumlah_query_tidak_ikut_jumlah_judul(): void
+    {
+        $user = User::factory()->creator()->create();
+        $this->actingAs($user, 'api');
+        $isi = fn () => Media::factory()->count(5)->create(['type' => 'anime', 'studio_id' => fn () => Studio::factory()])->each(fn ($m) => $m->users()->attach($user));
+        $hitung = function (string $url) {
+            \Illuminate\Support\Facades\DB::flushQueryLog();
+            \Illuminate\Support\Facades\DB::enableQueryLog();
+            $this->getJson($url)->assertOk();
+
+            return count(\Illuminate\Support\Facades\DB::getQueryLog());
+        };
+        $urls = ['/api/media?per_page=50', "/api/users/{$user->id}/collection", "/api/users/{$user->id}", '/api/users', '/api/creator-studio/summary'];
+
+        $isi();
+        $awal = array_map($hitung, $urls);
+        $isi();
+        $this->assertSame($awal, array_map($hitung, $urls));
+    }
 }

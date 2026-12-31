@@ -3,13 +3,16 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CollectionController;
 use App\Http\Controllers\MediaController;
+use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\StudioController;
 use App\Http\Controllers\SummaryController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
 // [PROTEKSI ROUTE] Modul 5 (3.2 Public Route): bisa diakses tanpa token
+Route::get('media/counts', [MediaController::class, 'counts']); // sebelum media/{media}, supaya tidak terbaca sebagai id
 Route::apiResource('media', MediaController::class)->parameters(['media' => 'media'])->only(['index', 'show']);
+Route::get('media/{media}/reviews', [ReviewController::class, 'index']); // [REVIEW] UAP: semua orang boleh melihat
 Route::get('studios', [StudioController::class, 'index']);
 Route::get('studios/{studio}/media', [StudioController::class, 'media']);
 
@@ -26,6 +29,11 @@ Route::prefix('auth')->group(function () {
 
 // [PROTEKSI ROUTE] Modul 5 (3.2 Protected Route): wajib Bearer token
 Route::middleware('auth:api')->group(function () {
+    // [REVIEW] UAP: menulis harus masuk dulu. Pemiliknya dicek di ReviewController
+    Route::post('media/{media}/reviews', [ReviewController::class, 'store']);
+    Route::patch('reviews/{review}', [ReviewController::class, 'update']);
+    Route::delete('reviews/{review}', [ReviewController::class, 'destroy']);
+
     // [OTORISASI] Modul 5 (1.1 Otorisasi): hanya pemilik akun
     Route::middleware('owner')->group(function () {
         Route::get('users/{user}', [UserController::class, 'show']);

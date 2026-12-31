@@ -146,7 +146,7 @@ const preview = () => {
 const previewCover = () => {
   const f = $("form-media").elements, file = f.cover.files[0];
   $("cover-view").innerHTML = coverEl({ title: f.title.value.trim(), type: f.type.value, cover_url: file ? URL.createObjectURL(file) : editing?.cover_url });
-  if (f.title.value.trim()) fillCovers(); // tanpa file: dicari otomatis, sama seperti di web
+  if (f.title.value.trim() || file || editing?.cover_url) fillCovers(); // tanpa file: dicari otomatis, sama seperti di web
 };
 $("form-media").addEventListener("input", preview);
 ["title", "type", "cover"].forEach((n) => $("form-media").elements[n].addEventListener("change", previewCover));
@@ -188,33 +188,30 @@ saveForm($("form-studio"), "/creator-studio/studios", loadStudios);
 
 // ---------- Hapus, selalu minta konfirmasi ----------
 let confirmed;
-const askDelete = (name, title, text, path, done, undo) => {
+const askDelete = (row, name, title, text, path, done, undo) => {
   $("dc-title").textContent = `Hapus "${title}"?`; $("dc-text").textContent = text; $("dc-yes").textContent = `Hapus ${name}`;
   confirmed = async () => {
+    row.remove(); closeDialogs(); // barisnya hilang duluan. Kalau server menolak, done() memuatnya lagi
     const r = await api(path, { method: "DELETE" }).catch(() => null);
-    backTo = 0; closeDialogs(); toast(r?.ok ? `"${title}" dihapus.` : r?.body?.message ?? (r ? "Gagal dihapus. Coba lagi." : NO_SERVER), !r?.ok, r?.ok && undo); done();
+    backTo = 0; toast(r?.ok ? `"${title}" dihapus.` : r?.body?.message ?? (r ? "Gagal dihapus. Coba lagi." : NO_SERVER), !r?.ok, r?.ok && undo); done();
   };
   $("dlg-confirm").showModal();
 };
-$("dc-yes").addEventListener("click", async (e) => {
-  e.target.disabled = true; e.target.textContent = "Menghapus...";
-  await confirmed();
-  e.target.disabled = false;
-});
+$("dc-yes").addEventListener("click", () => confirmed());
 
 const rowClick = (tbody, find, edit, del) => $(tbody).addEventListener("click", (e) => {
   const item = find(+e.target.closest("tr")?.dataset.id);
   if (!item) return;
   if (e.target.closest("[data-edit]")) edit(item);
-  if (e.target.closest("[data-del]")) del(item);
+  if (e.target.closest("[data-del]")) del(item, e.target.closest("tr"));
 });
-rowClick("rows-media", (id) => media.find((m) => m.id === id), openMedia, (m) =>
-  askDelete("judul", m.title, `Judul ini hilang dari web${m.collectors_count ? ` dan dari rak ${m.collectors_count} orang` : ""}. Salah hapus? Tekan Urungkan di pesan yang muncul setelahnya.`, `/creator-studio/media/${m.id}`, () => loadMedia(), async () => { // POST /creator-studio/media/{id}/restore: rak pengunjung ikut kembali
+rowClick("rows-media", (id) => media.find((m) => m.id === id), openMedia, (m, row) =>
+  askDelete(row, "judul", m.title, `Judul ini hilang dari web${m.collectors_count ? ` dan dari rak ${m.collectors_count} orang` : ""}. Salah hapus? Tekan Urungkan di pesan yang muncul setelahnya.`, `/creator-studio/media/${m.id}`, () => loadMedia(), async () => { // POST /creator-studio/media/{id}/restore: rak pengunjung ikut kembali
     const r = await api(`/creator-studio/media/${m.id}/restore`, { method: "POST" }).catch(() => ({ body: { message: NO_SERVER } }));
     toast(r.ok ? `"${m.title}" dikembalikan.` : r.body?.message ?? "Gagal dikembalikan. Coba lagi.", !r.ok); loadMedia();
   }));
-rowClick("rows-studio", (id) => studios?.find((s) => s.id === id), openStudio, (s) =>
-  askDelete("studio", s.name, `Studio yang dihapus tidak bisa dikembalikan.${s.media_count ? ` ${s.media_count} judulnya tetap ada, tapi jadi tanpa studio.` : ""}`, `/creator-studio/studios/${s.id}`, loadStudios));
+rowClick("rows-studio", (id) => studios?.find((s) => s.id === id), openStudio, (s, row) =>
+  askDelete(row, "studio", s.name, `Studio yang dihapus tidak bisa dikembalikan.${s.media_count ? ` ${s.media_count} judulnya tetap ada, tapi jadi tanpa studio.` : ""}`, `/creator-studio/studios/${s.id}`, loadStudios));
 
 // ---------- Tab ----------
 const loaders = { ringkasan: loadSummary, judul: () => loadMedia(), studio: loadStudios, pengguna: loadUsers };

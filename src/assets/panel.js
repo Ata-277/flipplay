@@ -19,9 +19,10 @@ const toast = (msg, bad = false, undo) => {
 let coverCache = new Map();
 try { coverCache = new Map(JSON.parse(localStorage.getItem("covers2") ?? "[]")); localStorage.removeItem("covers"); } catch {}
 const fillCovers = async () => {
+  document.querySelectorAll(".cover[data-bg]").forEach((e) => { if (!e.style.backgroundImage) bgSoon.observe(e); });
   const els = [...document.querySelectorAll(".cover[data-title]:not([data-done])")], keyOf = (e) => `${e.dataset.type}:${e.dataset.title}`;
   const paint = () => els.forEach((e) => { const url = coverCache.get(keyOf(e)); if (url === undefined || e.dataset.done) return;
-    if (url) { e.style.backgroundImage = `url('${url}')`; e.classList.add("has-art"); } e.dataset.done = 1; });
+    if (url) { e.dataset.bg = `url(${JSON.stringify(url)})`; bgSoon.observe(e); e.classList.add("has-art"); } e.dataset.done = 1; });
   paint();
   const need = [...new Map(els.map((e) => [keyOf(e), { key: keyOf(e), title: e.dataset.title, type: e.dataset.type }])).values()].filter((x) => !coverCache.has(x.key));
   const drama = need.filter((x) => x.type.endsWith("_drama")), anime = need.filter((x) => !x.type.endsWith("_drama"));
@@ -33,7 +34,7 @@ const fillCovers = async () => {
   jobs.forEach((job) => job.then(paint, (e) => console.warn("Sampul gagal dimuat:", e))); // yang gagal dicoba lagi saat halaman dibuka berikutnya
 };
 // bar: sertakan batang episode. Isinya diatur soak() dari progres di rak
-const coverEl = (m, bar = false) => `<div class="cover"${bar ? ` data-id="${m.id}"` : ""}${m.cover_url ? ` style="background-image:url('${esc(m.cover_url)}')"` : ` data-title="${esc(m.title)}" data-type="${m.type}"`}>${
+const coverEl = (m, bar = false) => `<div class="cover"${bar ? ` data-id="${m.id}"` : ""}${m.cover_url ? ` data-bg="${esc(`url(${JSON.stringify(m.cover_url)})`)}"` : ` data-title="${esc(m.title)}" data-type="${m.type}"`}>${
   bar ? `<span class="eps${m.total > 60 ? " long" : ""}" style="--n:${m.total}" hidden></span>` : ""}</div>`;
 const soak = (shelf) => {
   const pct = new Map((shelf ?? []).map((m) => [m.id, m.collection.progress / m.total * 100]));

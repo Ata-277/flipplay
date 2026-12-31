@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Media extends Model
@@ -31,6 +32,13 @@ class Media extends Model
         'studio_id', 'title', 'type', 'genre', 'aura', 'total', 'synopsis', 'rating', 'cover_url', 'cover_path',
     ];
 
+    // Daftar studio dan jumlah judul disimpan di cache, jadi dibuang tiap kali judul berubah
+    protected static function booted(): void
+    {
+        static::saved(fn () => Studio::forgetCache());
+        static::deleted(fn () => Studio::forgetCache());
+    }
+
     protected function casts(): array
     {
         return [
@@ -42,6 +50,12 @@ class Media extends Model
     public function studio(): BelongsTo
     {
         return $this->belongsTo(Studio::class);
+    }
+
+    // [REVIEW] UAP: satu media punya banyak ulasan
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(Review::class);
     }
 
     public function users(): BelongsToMany

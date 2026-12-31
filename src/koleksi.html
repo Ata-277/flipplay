@@ -49,6 +49,8 @@
     .detail .cover{width:200px}
     .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 18px;margin:0 0 14px}
     .kv dt{color:var(--muted)}
+    .ulasan{margin-top:26px}.ulasan form{margin-top:12px}.ulasan textarea{resize:vertical}.ulasan .actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:8px}
+    .ulasan ul{list-style:none;margin-top:16px;padding:0;border-top:1px solid var(--line)}.ulasan li{padding:12px 0;border-bottom:1px solid var(--line)}.ulasan li p{white-space:pre-line;overflow-wrap:anywhere}
     .collectors{list-style:none;margin-top:8px;border-top:1px solid var(--line)}
     .collectors li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
     @media (max-width:640px){.shelf li{grid-template-columns:64px 1fr;gap:8px 16px}.shelf .cover{width:64px;grid-row:auto}.shelf .ep,.step{grid-column:1/-1}.step [data-remove]{margin-left:auto}.detail{grid-template-columns:1fr}.detail .cover{width:150px}}
@@ -123,7 +125,7 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <footer>
     <div class="wrap">
-      <img src="assets/logo-light.webp" alt="FlipPlay" style="height:34px;width:auto">
+      <img src="assets/logo-light.webp" alt="FlipPlay" loading="lazy" style="height:34px;width:auto">
       <ul><li><a href="index.html">Beranda</a></li><li><a href="dunia.html">Pemain</a></li><li><a href="galeri.html">Jadwal</a></li><li><a href="jurnal.html">Rekomendasi</a></li><li><a href="vibegrid.html">Cari</a></li><li><a href="koleksi.html">Koleksi</a></li></ul>
       <p>Data drama dari <a href="https://www.tvmaze.com" target="_blank" rel="noopener">TVMaze</a>, anime dan donghua dari <a href="https://anilist.co" target="_blank" rel="noopener">AniList</a>.</p>
     </div>
@@ -142,7 +144,7 @@
   <script>
     const statusLabel = { plan: "Belum mulai", watching: "Lagi ditonton", completed: "Tamat" };
     $("search").placeholder = `Contoh: ${{ anime: "Frieren", donghua: "Link Click", c_drama: "Meteor Garden", k_drama: "Queen of Tears" }[world]}`;
-    let me = null, userId = null, shelf = [], shelfIds = new Set(), libPage = 1, libReq = 0;
+    let me = null, userId = null, shelf = [], shelfIds = new Set(), known = new Map(), libPage = 1, libReq = 0;
 
     // ---------- Pengguna ----------
     // [JWT] Modul 5 (2.2 Endpoint Autentikasi): identitas dari /auth/me, dicek di auth.js
@@ -163,6 +165,9 @@
       shelf = all.filter((m) => m.type === world);
       $("shelf-load").classList.add("hidden");
       shelfIds = new Set(all.map((m) => m.id));
+      drawShelf();
+    };
+    const drawShelf = () => {
       const order = { watching: 0, plan: 1, completed: 2 }; // yang lagi jalan di atas, yang tamat di bawah
       shelf.sort((a, b) => order[a.collection.status] - order[b.collection.status]);
       $("shelf").innerHTML = shelf.map((m) => `<li id="rak-${m.id}" data-media="${m.id}">
@@ -194,10 +199,11 @@
       paint(li, m, value); clearTimeout(li.timer);
       li.timer = setTimeout(async () => {
         try {
+          if (m.saving && !(await m.saving).ok) return; // judulnya sendiri masih dikirim ke rak
           const r = await api(`/users/${userId}/collection/${m.id}`, { method: "PATCH", body: JSON.stringify({ progress: value }) });
           if (r.ok) { m.collection = r.body.data.collection; tally(); soak(shelf); }
           else toast(r.body?.message ?? "Progres gagal disimpan. Coba lagi.", true);
-        } finally { if (turn === li.turn) paint(li, m); }
+        } finally { if (turn === li.turn) paint(document.getElementById(li.id) ?? li, m); } // rak bisa sudah digambar ulang
       }, wait);
     };
 
@@ -241,6 +247,7 @@
         ({ data, meta } = await getData(`/media?${q}`));
       }
       if (req !== libReq) return; // sudah ada pencarian yang lebih baru
+      data.forEach((m) => known.set(m.id, m));
       const html = data.map((m) => `<article class="poster fresh" data-media="${m.id}">
         <div data-open="${m.id}">${coverEl(m, true)}</div>
         <h3><button type="button" data-open="${m.id}">${esc(m.title)}</button></h3>
@@ -255,14 +262,20 @@
     };
 
     // ---------- Event ----------
+    const noServer = () => ({ ok: false, body: { message: NO_SERVER } });
+    const syncAdd = (id) => document.querySelectorAll(`[data-add="${id}"]`).forEach((b) => { b.disabled = shelfIds.has(id); b.textContent = b.disabled ? "Sudah di rak" : "Tambah ke rak"; });
+    // Layar berubah duluan, server menyusul. m.saving: kiriman yang masih jalan, ditunggu oleh perubahan berikutnya di judul yang sama
+    const putOnShelf = (m) => { if (!shelfIds.has(m.id)) shelf = [...shelf, m]; shelfIds.add(m.id); drawShelf(); syncAdd(m.id); };
+    const takeOffShelf = (m) => { shelf = shelf.filter((x) => x.id !== m.id); shelfIds.delete(m.id); drawShelf(); syncAdd(m.id); };
     // POST /users/{id}/collection  -> 201 atau 409 kalau sudah ada
     const addToShelf = async (id) => {
-      const buttons = document.querySelectorAll(`[data-add="${id}"]`), say = (text, off) => buttons.forEach((b) => { b.textContent = text; b.disabled = off; });
-      say("Menyimpan...", true);
-      const r = await api(`/users/${userId}/collection`, { method: "POST", body: JSON.stringify({ media_id: id }) }).catch(() => ({ ok: false, body: { message: NO_SERVER } }));
+      const info = known.get(id), m = info && { ...info, collection: { progress: 0, status: "plan" } };
+      const sent = api(`/users/${userId}/collection`, { method: "POST", body: JSON.stringify({ media_id: id }) }).catch(noServer);
+      if (m) { m.saving = sent; putOnShelf(m); }
+      const r = await sent;
       toast(r.ok ? `"${r.body.data.title}" masuk rak.` : r.body?.message ?? "Judul gagal ditambahkan. Coba lagi.", !r.ok);
-      r.ok || r.status === 409 ? say("Sudah di rak", true) : say("Tambah ke rak", false);
-      if (r.ok) await loadShelf();
+      if (r.status === 409 || (r.ok && !m)) { await loadShelf(); syncAdd(id); }
+      else if (!r.ok && m) takeOffShelf(m);
     };
     document.body.addEventListener("click", (e) => { // library dan popup detail
       const b = e.target.closest("[data-add]"); if (!b) return;
@@ -281,18 +294,19 @@
       const [li, m] = rowOf(e), step = e.target.closest("[data-step]"), remove = e.target.closest("[data-remove]");
       if (step) { const bar = li.querySelector(".ep"); setProgress(li, m, Math.min(m.total, Math.max(0, +bar.value + +step.dataset.step))); if (step.disabled) bar.focus({ preventScroll: true }); }
       if (!remove) return;
-      const { progress } = m.collection; remove.disabled = true; remove.textContent = "Menghapus...";
-      try {
-        const r = await api(`/users/${userId}/collection/${m.id}`, { method: "DELETE" });
-        toast(r.ok ? `"${m.title}" dihapus dari rak.` : r.body?.message ?? "Judul gagal dihapus dari rak. Coba lagi.", !r.ok, r.ok && (async () => { // salah pencet: masukkan lagi dengan progres yang sama
-          const back = await api(`/users/${userId}/collection`, { method: "POST", body: JSON.stringify({ media_id: m.id, progress }) });
-          if (!back.ok) toast(back.body?.message ?? "Judul gagal dikembalikan. Coba lagi.", true);
-          await loadShelf(); loadLib();
-        }));
-        const at = [...$("shelf").children].indexOf(li);
-        await loadShelf(); loadLib();
-        (($("shelf").children[at] ?? $("shelf").lastElementChild)?.querySelector(".ep") ?? $("shelf-empty").querySelector("button")).focus({ preventScroll: true }); // barisnya hilang: fokus pindah ke tetangganya
-      } finally { if (remove.isConnected) { remove.disabled = false; remove.textContent = "Hapus"; } }
+      clearTimeout(li.timer);
+      const at = [...$("shelf").children].indexOf(li), before = m.saving;
+      const sent = (async () => { await before; return api(`/users/${userId}/collection/${m.id}`, { method: "DELETE" }).catch(noServer); })();
+      takeOffShelf(m);
+      (($("shelf").children[at] ?? $("shelf").lastElementChild)?.querySelector(".ep") ?? $("shelf-empty").querySelector("button")).focus({ preventScroll: true }); // barisnya hilang: fokus pindah ke tetangganya
+      toast(`"${m.title}" dihapus dari rak.`, false, async () => { // salah pencet: masukkan lagi dengan progres yang sama
+        m.saving = (async () => ((await sent).ok ? api(`/users/${userId}/collection`, { method: "POST", body: JSON.stringify({ media_id: m.id, progress: m.collection.progress }) }).catch(noServer) : { ok: true }))();
+        putOnShelf(m);
+        const back = await m.saving;
+        if (!back.ok) { takeOffShelf(m); toast(back.body?.message ?? "Judul gagal dikembalikan. Coba lagi.", true); }
+      });
+      const r = await sent;
+      if (!r.ok) { putOnShelf(m); toast(r.body?.message ?? "Judul gagal dihapus dari rak. Coba lagi.", true); }
     });
 
     let t; $("search").addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => loadLib(), 400); });
@@ -303,9 +317,8 @@
 
     // ---------- Studio: isi dropdown (GET /studios) ----------
     const loadStudios = async () => {
-      const all = (await getData("/studios")).data, ids = new Set(); // hanya studio yang punya judul di dunia ini
-      for (let p = 1, last = 1; p <= last; p++) { const { data, meta } = await getData(`/media?type=${world}&per_page=50&page=${p}`); data.forEach((m) => ids.add(m.studio?.id)); last = meta.last_page; }
-      const opts = all.filter((s) => ids.has(s.id)).map((s) => `<option value="${s.id}">${esc(s.name)}</option>`).join("");
+      const { data } = await getCached(`/studios?type=${world}`); // hanya studio yang punya judul di dunia ini
+      const opts = data.map((s) => `<option value="${s.id}">${esc(s.name)}</option>`).join("");
       $("fstudio").insertAdjacentHTML("beforeend", opts);
     };
 
@@ -319,6 +332,7 @@
       try { ({ data: m } = await getData(`/media/${id}`)); }
       catch (err) { $("dm-title").textContent = "Gagal"; body.innerHTML = `<p>${esc(err.message)}</p>`; return; }
       if (m.type !== world) return location.replace(`koleksi.html?dunia=${m.type}#judul-${m.id}`); // tautan ke judul dunia lain: buka di dunianya
+      known.set(m.id, m);
       $("dm-title").textContent = m.title;
       body.innerHTML = `<div class="detail">${coverEl(m)}<div>
         <dl class="kv">
@@ -332,8 +346,48 @@
         <p>${esc(m.synopsis || "Belum ada sinopsis.")}</p>
         <div class="actions">${addButton(m, " solid")}</div>
         <h3 style="margin-top:20px">Ada di rak ${m.collectors_count} orang</h3>
-        <ul class="collectors">${m.collectors.map((u) => `<li><span>${esc(u.name)}</span><span class="muted">${u.progress} dari ${m.total}, ${statusLabel[u.status].toLowerCase()}</span></li>`).join("") || '<li class="muted">Belum ada di rak siapa pun.</li>'}</ul></div></div>`;
+        <ul class="collectors">${m.collectors.map((u) => `<li><span>${esc(u.name)}</span><span class="muted">${u.progress} dari ${m.total}, ${statusLabel[u.status].toLowerCase()}</span></li>`).join("") || '<li class="muted">Belum ada di rak siapa pun.</li>'}</ul></div></div>
+        <section class="ulasan" id="ulasan"></section>`;
       fillCovers();
+      loadReviews(m.id);
+    };
+
+    // ---------- [REVIEW] UAP: ulasan di popup detail ----------
+    // GET /media/{id}/reviews: ambil semua ulasan, lalu gambar formulir dan daftarnya
+    const loadReviews = async (mediaId) => {
+      const box = $("ulasan");
+      let reviews;
+      try { ({ data: reviews } = await getData(`/media/${mediaId}/reviews`)); }
+      catch (e) { box.innerHTML = `<p role="alert">${esc(e.message)}</p>`; return; }
+      const mine = reviews.find((r) => r.user_id === me?.id); // ulasanku sendiri, kalau sudah ada
+      const form = `<form novalidate>
+          <label for="isi-ulasan">${mine ? "Ulasanmu" : "Tulis ulasan"}</label>
+          <textarea id="isi-ulasan" name="content" rows="3" aria-describedby="e-ulasan">${esc(mine?.content)}</textarea>
+          <span class="err" id="e-ulasan" data-for="content"></span>
+          <div class="actions"><button class="btn solid" type="submit">${mine ? "Simpan perubahan" : "Kirim ulasan"}</button>
+            ${mine ? '<button class="btn danger" type="button" data-hapus>Hapus ulasan</button>' : ""}<span class="muted">10 sampai 500 karakter</span></div>
+        </form>`;
+      box.innerHTML = `<h3>Ulasan (${reviews.length})</h3>
+        ${me ? form : '<p><a class="link" href="login.html">Masuk</a> dulu kalau mau menulis ulasan.</p>'}
+        <ul>${reviews.map((r) => `<li><b>${esc(r.user_name)}${r === mine ? " (kamu)" : ""}</b> <span class="muted">${new Date(r.created_at).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })}${r.updated_at !== r.created_at ? ", diubah" : ""}</span><p>${esc(r.content)}</p></li>`).join("") || '<li class="muted">Belum ada ulasan.</li>'}</ul>`;
+
+      // Kirim ke API. Kalau ditolak backend, pesannya ditampilkan apa adanya
+      const send = async (method, path, content) => {
+        const buttons = box.querySelectorAll("button"), f = box.querySelector("form");
+        buttons.forEach((b) => (b.disabled = true)); clearErrors(f);
+        try {
+          const r = await api(path, { method, body: JSON.stringify({ content }) });
+          if (r.status === 422) return showErrors(f, r.body.errors);
+          toast(r.body?.message ?? "Ulasan gagal disimpan. Coba lagi.", !r.ok);
+          if (r.ok) await loadReviews(mediaId);
+        } finally { buttons.forEach((b) => (b.disabled = false)); }
+      };
+      box.querySelector("form")?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const content = e.target.elements.content.value;
+        mine ? send("PATCH", `/reviews/${mine.id}`, content) : send("POST", `/media/${mediaId}/reviews`, content);
+      });
+      box.querySelector("[data-hapus]")?.addEventListener("click", () => send("DELETE", `/reviews/${mine.id}`));
     };
 
     $("lib").addEventListener("click", (e) => { const o = e.target.closest("[data-open]"); if (o) openDetail(+o.dataset.open); });

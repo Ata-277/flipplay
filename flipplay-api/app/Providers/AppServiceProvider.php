@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
@@ -16,6 +17,9 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Relasi yang lupa di-with() (query N+1) langsung menggagalkan tes
+        Model::preventLazyLoading($this->app->runningUnitTests());
+
         // [BATAS LOGIN] Modul 6 (2.1 Login): 5 kali gagal per menit untuk tiap email dan IP, lalu dibalas 429
         RateLimiter::for('login', function (Request $request) {
             $email = $request->input('email');

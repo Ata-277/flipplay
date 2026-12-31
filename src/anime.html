@@ -135,7 +135,7 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <footer>
     <div class="wrap">
-      <img src="assets/logo-light.webp" alt="FlipPlay" style="height:34px;width:auto">
+      <img src="assets/logo-light.webp" alt="FlipPlay" loading="lazy" style="height:34px;width:auto">
       <ul><li><a href="index.html">Beranda</a></li><li><a href="dunia.html">Pemain</a></li><li><a href="galeri.html">Jadwal</a></li><li><a href="jurnal.html">Rekomendasi</a></li><li><a href="vibegrid.html">Cari</a></li><li><a href="koleksi.html">Koleksi</a></li></ul>
       <p>Data drama dari <a href="https://www.tvmaze.com" target="_blank" rel="noopener">TVMaze</a>, anime dan donghua dari <a href="https://anilist.co" target="_blank" rel="noopener">AniList</a>.</p>
     </div>
@@ -201,11 +201,14 @@
       const b = e.target.closest("[data-add]"); if (!b) return;
       if (!me) { sessionStorage.setItem("mau", b.dataset.add); return goTo("login.html", "Masuk dulu, nanti judulnya langsung ditambahkan ke rakmu."); }
       const same = document.querySelectorAll(`[data-add="${b.dataset.add}"]`), say = (text, off) => same.forEach((x) => { x.textContent = text; x.disabled = off; });
-      say("Menyimpan...", true);
+      say("Sudah di rak", true); // layar berubah duluan, server menyusul
+      const item = { ...anime.find((x) => x.id === +b.dataset.add), collection: { progress: 0, status: "plan" } };
+      shelf = [item, ...shelf]; drawArc();
       const r = await api(`/users/${me.id}/collection`, { method: "POST", body: JSON.stringify({ media_id: +b.dataset.add }) }).catch(() => ({ ok: false, body: { message: NO_SERVER } }));
       toast(r.ok ? `"${r.body.data.title}" masuk rak.` : r.body?.message ?? "Judul gagal ditambahkan. Coba lagi.", !r.ok);
-      r.ok || r.status === 409 ? say("Sudah di rak", true) : say("Tambah ke rak", false);
-      if (r.ok) { await loadShelf().catch(() => {}); drawArc(); }
+      if (r.status === 409) await loadShelf().catch(() => {});
+      else if (!r.ok) { shelf = shelf.filter((x) => x !== item); say("Tambah ke rak", false); }
+      if (!r.ok) drawArc();
     });
 
     // ---------- Gambar dari AniList. Disimpan 7 hari, karena tiap judul memakan jatah (30 per menit) ----------

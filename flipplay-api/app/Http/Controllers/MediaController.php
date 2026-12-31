@@ -9,6 +9,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 
 class MediaController extends Controller
@@ -27,6 +28,13 @@ class MediaController extends Controller
             ->withQueryString();
 
         return MediaResource::collection($media);
+    }
+
+    // Jumlah judul tiap dunia dalam satu query, untuk halaman depan
+    public function counts(): JsonResponse
+    {
+        return response()->json(['data' => Cache::remember('media.counts', 600, fn () => Media::toBase()
+            ->selectRaw('type, count(*) as jumlah')->groupBy('type')->pluck('jumlah', 'type')->all())]);
     }
 
     public function store(StoreMediaRequest $request): JsonResponse

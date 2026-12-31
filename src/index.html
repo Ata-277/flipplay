@@ -78,7 +78,7 @@
 
   <footer>
     <div class="wrap">
-      <img src="assets/logo-light.webp" alt="FlipPlay" style="height:34px;width:auto">
+      <img src="assets/logo-light.webp" alt="FlipPlay" loading="lazy" style="height:34px;width:auto">
       <ul><li><a href="anime.html">Anime</a></li><li><a href="beranda.html?dunia=donghua">Donghua</a></li><li><a href="beranda.html?dunia=c_drama">C-drama</a></li><li><a href="beranda.html?dunia=k_drama">K-drama</a></li></ul>
       <p>Data drama dari <a href="https://www.tvmaze.com" target="_blank" rel="noopener">TVMaze</a>, anime dan donghua dari <a href="https://anilist.co" target="_blank" rel="noopener">AniList</a>.</p>
     </div>
@@ -94,8 +94,8 @@
     document.querySelectorAll(".pintu").forEach((el, n) => {
       const type = el.dataset.duniaKe;
       slideshow(el.querySelector(".bg"), CAPTIONS[type].map((_, i) => scene(type, i)), { every: 9000, late: n * 2000 - 3000, onShow: (s, i) => { el.querySelector(".sub").textContent = CAPTIONS[type][i]; } });
-      getData(`/media?type=${type}&per_page=1`).then(({ meta }) => { el.querySelector("small").textContent = `${meta.total} judul`; }).catch(() => {});
     });
+    getCached("/media/counts").then(({ data }) => document.querySelectorAll(".pintu").forEach((el) => { el.querySelector("small").textContent = `${data[el.dataset.duniaKe] ?? 0} judul`; })).catch(() => {});
 
     // Judul terbaru dari API Laravel: yang baru ditambah admin muncul paling depan
     (async () => {

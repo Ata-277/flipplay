@@ -53,6 +53,7 @@ const api = async (path, options = {}) => {
   // 500: jangan tampilkan pesan teknis (misalnya error SQL) ke pengguna
   const body = res.status >= 500 ? { message: `Server FlipPlay bermasalah. Coba beberapa menit lagi.${SERVER_HINT}` }
     : res.status === 204 ? null : await res.json().catch(() => null);
+  if (res.ok && options.method && path.startsWith("/creator-studio")) Object.keys(localStorage).filter((k) => k.startsWith("api:")).forEach((k) => localStorage.removeItem(k)); // admin mengubah data: simpanan lama dibuang
   return { status: res.status, ok: res.ok, body };
 };
 // Ambil data: kembalikan isinya, atau lempar error dengan pesan yang siap ditampilkan (403, 404, 500, server mati)
@@ -62,6 +63,9 @@ const getData = async (path) => {
   return r.body;
 };
 
+// Untuk data yang jarang berubah (studio, jumlah judul): disimpan 10 menit di browser, jadi pindah halaman tidak bertanya lagi ke server
+const getCached = (path) => cached(localStorage, "api:" + path, CACHE_MS, () => getData(path));
+
 // Judul dunia ini yang ada di library, dicocokkan dari tipe dan namanya. Server mati: kosong, halaman pencarian tetap jalan
 // shortcut: maksimal 200 judul. Kalau library lebih besar, cocokkan di server
 const titleKey = (type, title) => `${type}:${title.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "")}`;
@@ -69,7 +73,7 @@ const inLibrary = async () => {
   const ids = new Map();
   try {
     for (let p = 1; p <= 4; p++) {
-      const { data, meta } = await getData(`/media?type=${world}&per_page=50&page=${p}`);
+      const { data, meta } = await getCached(`/media?type=${world}&per_page=50&page=${p}`);
       data.forEach((m) => ids.set(titleKey(m.type, m.title), m.id)); if (p >= meta.last_page) break;
     }
   } catch {}

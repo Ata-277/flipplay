@@ -29,6 +29,12 @@ const cached = async (store, key, keep, get) => {
   }
 };
 
+// Gambar latar CSS tidak punya loading="lazy", jadi diunduh saat jaraknya tinggal 600px dari layar. Alamatnya di data-bg
+const bgSoon = new IntersectionObserver((list) => list.forEach(({ isIntersecting, target }) => {
+  if (!isIntersecting) return;
+  bgSoon.unobserve(target); target.style.backgroundImage = target.dataset.bg;
+}), { rootMargin: "600px" });
+
 // ---------- AniList: anime dan donghua ----------
 const gql = (query, variables = {}) => cached(sessionStorage, "anilist:" + JSON.stringify([query, variables]), CACHE_MS, async () => {
   const res = await fetch(ANILIST, {
