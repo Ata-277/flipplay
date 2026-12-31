@@ -1,0 +1,20 @@
+$kind: http-request
+url: "{{base_url}}/media/{{media_id}}/reviews"
+method: POST
+headers:
+  Accept: application/json
+body:
+  type: json
+  content: |-
+    {
+      "content": "               "
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{token_alif}}"
+scripts:
+  - type: afterResponse
+    code: pm.test("Status 422", () => pm.response.to.have.status(422));
+    language: text/javascript
+order: 2000

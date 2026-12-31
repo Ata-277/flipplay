@@ -1,0 +1,8 @@
+$kind: collection
+description: Pengujian fitur ulasan. Jalankan dari atas ke bawah. Judul yang diulas diatur di variabel media_id, dan Alif belum boleh punya ulasan di judul itu. Ulasan yang dibuat dihapus lagi di folder terakhir.
+variables:
+  base_url: http://127.0.0.1:8000/api
+  media_id: "2"
+  token_alif: ""
+  token_nisa: ""
+  review_id: ""
