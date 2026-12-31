@@ -87,8 +87,8 @@ const scene = (type, nth) => async () => { const s = type.endsWith("_drama") ? a
 // ---------- Hero ----------
 {
   const el = document.getElementById("hero-bg"), page = el?.dataset.page;
-  // Beranda K-drama punya tangga 16 episode sendiri (kdrama.js), C-drama dan donghua punya lukisan sendiri (cermin.js)
-  if (LINES[page] && (el.closest(".auth") || (!["c_drama", "donghua"].includes(world) && !(world === "k_drama" && page === "beranda")))) {
+  // K-drama punya buku cerita sendiri (kdrama.js), C-drama dan donghua punya lukisan sendiri (cermin.js)
+  if (LINES[page] && (el.closest(".auth") || world === "anime")) {
     // Login dan daftar memakai semua bahasa. Halaman lain hanya bahasa dunianya, diulang sampai 10 gambar
     const all = !!el.closest(".auth"), pool = all ? LINES[page] : LINES[page].filter(([lang]) => lang === WORLD_LANG[world]), lines = Array.from({ length: 10 }, (_, i) => pool[i % pool.length]);
     const used = {}, skip = Object.keys(LINES).indexOf(page); // tiap halaman mulai dari adegan yang berbeda

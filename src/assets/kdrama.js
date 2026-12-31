@@ -1,70 +1,149 @@
-// Dunia K-drama: surealis. Dimuat setelah slides.js.
-// Tiap halaman punya satu adegan 3D (gambar di assets/kdrama, dirender dengan Blender) yang berlubang di bagian layarnya. Lubangnya diisi adegan drama.
-// Yang nonton tidak kelihatan, cuma sepatu dan payungnya. Hujannya turun di bawah payung saja.
+// Dunia K-drama: buku cerita cat air. Gambarnya muncul sebagai garis tinta dulu, lalu catnya merembes masuk.
+// Tiap gambar punya dua berkas di assets/kdrama: NAMA.webp (berwarna) dan garis/NAMA.webp (garis tintanya saja, putih = ada tinta).
+// berkas: [nama, tulisan Korea, kalimat, unsur, folder, letak tokohnya dari kiri (0 sampai 1), warna catnya]
+const DUNIA_KDRAMA = {
+  bukchon: ["Desa Hanok Bukchon", "북촌", "Gangnya nanjak. Yang ngejar keburu ngos-ngosan.", "", "suasana", 0.5, "#f0a9b4"],
+  namsan: ["Menara Namsan", "남산타워", "Gemboknya masih ada. Orangnya udah beda.", "Sakura", "suasana", 0.5, "#a9cf86"],
+  jumunjin: ["Pantai Jumunjin", "주문진", "Niatnya cari angin, ketemunya jodoh.", "", "suasana", 0.5, "#8fcfd0"],
+  istana: ["Istana Gyeongbokgung", "경복궁", "Pangerannya kabur lagi. Lewat gerbang belakang.", "", "suasana", 0.5, "#e8a35f"],
+  sungaihan: ["Sungai Han", "한강", "Ayam goreng dulu, nembaknya nanti.", "Lampu", "suasana", 0.5, "#f2b3a6"],
+  gang: ["Gang Tembok Batu", "돌담길", "Pulangnya sengaja lewat jalan yang jauh.", "Lampu", "suasana", 0.5, "#d9a6c2"],
+  rooftop: ["Kafe Rooftop", "옥상 카페", "Kopinya udah dingin, obrolannya belum.", "Kafe Lampu", "suasana", 0.5, "#f0a884"],
+  dingin: ["Si Dingin", "츤데레", "Katanya cuma kebetulan lewat. Tiap hari.", "Payung Hujan", "momen", 0.45, "#8fb9cf"],
+  pejuang: ["Pejuang Kehidupan", "캔디", "Kerja sambilannya tiga, senyumnya tetap satu.", "", "momen", 0.5, "#efc65a"],
+  sahabat: ["Sahabat Masa Kecil", "소꿉친구", "Suka dari SD. Ngakunya episode lima belas.", "", "momen", 0.65, "#8fd0b0"],
+  pengelana: ["Roh Penjaga", "수호신", "Umurnya sembilan ratus. Nembaknya tetap gugup.", "", "momen", 0.5, "#b6a6d6"],
+  joseon: ["Bintang Masa Lalu", "조선", "Hanboknya rapi, hatinya berantakan.", "Hanbok", "momen", 0.4, "#f3bcc8"],
+  pagi: ["Pagi", "아침", "Embunnya belum kering, satu episode udah kelar.", "Kafe", "suasana", 0.5, "#f3dc8a"],
+  siang: ["Siang", "낮", "Langitnya cerah, tokohnya lagi patah hati.", "", "suasana", 0.5, "#9fd3e6"],
+  sore: ["Sore", "노을", "Cahayanya sebagus ini, pasti ada yang ngaku.", "", "suasana", 0.5, "#f3a07c"],
+  malam: ["Malam", "밤", "Di kedai tenda, semua rahasia keluar.", "Lampu", "suasana", 0.5, "#8ba6d3"],
+  semi: ["Musim semi", "봄", "Sakuranya gugur pas mereka papasan.", "Sakura", "suasana", 0.5, "#f6b9cc"],
+  panas: ["Musim panas", "여름", "Ke pantai rame-rame, pulangnya berdua.", "", "suasana", 0.6, "#7fcfd2"],
+  gugur: ["Musim gugur", "가을", "Daunnya kuning semua. Biasanya putus di sini.", "", "suasana", 0.5, "#f2cf55"],
+  salju: ["Musim dingin", "겨울", "Salju pertama. Katanya harus bareng yang disuka.", "Salju Lampu", "momen", 0.25, "#e07f7c"],
+  healing: ["Healing", "힐링", "Buat yang capek dan mau pindah ke desa.", "", "suasana", 0.6, "#a8d08d"],
+  hujan: ["Romansa hujan", "비", "Buat yang kalau nangis maunya sekalian deras.", "Hujan Lampu", "suasana", 0.5, "#9db7d8"],
+  sageuk: ["Sageuk", "사극", "Buat yang betah lihat orang rebutan takhta.", "", "suasana", 0.5, "#a5d3a6"],
+  retro: ["Nostalgia 90-an", "복고", "Buat yang kangen antre telepon umum.", "", "suasana", 0.5, "#e79b76"],
+  berdua: ["Payung berdua", "둘이서", "Yang bahunya basah sebelah, itu yang suka.", "Payung Hujan", "momen", 0.45, "#f5d25c"],
+  halte: ["Duduk di halte", "정류장", "Busnya lewat tiga kali. Nggak ada yang naik.", "", "momen", 0.55, "#9fd8cf"],
+  piknik: ["Piknik Sungai Han", "소풍", "Tikarnya kecil. Sengaja.", "", "momen", 0.55, "#f4aeb4"],
+  kopi: ["Cangkir kopi", "커피", "Aman, yang ini nggak buat disiram.", "Kafe", "properti", 0.5, "#d8b08c"],
+  ramyun: ["Ramyun", "라면", "Diajak mampir makan ramyun? Bukan soal ramyunnya.", "", "properti", 0.5, "#f3dc5a"],
+  surat: ["Surat", "편지", "Baru dibaca pas orangnya udah naik pesawat.", "", "properti", 0.5, "#f0a0a4"],
+  gembok: ["Gembok cinta", "자물쇠", "Kuncinya dibuang. Putusnya tetap bisa.", "", "properti", 0.5, "#8fd0dc"],
+  payung: ["Payung transparan", "투명 우산", "Bening, jadi kelihatan siapa yang nunggu.", "Payung Hujan", "properti", 0.5, "#a9dce0"],
+};
 if (world === "k_drama" && document.querySelector("#hero-bg:not(.auth *)")) {
-  // Satu drama biasanya 16 episode, jadi tangganya 16 anak
-  const EPISODES = [
-    "Tabrakan di depan kantor, kopinya tumpah.", "Baru episode dua, udah nangis.", "Payungnya cuma satu, pasti sengaja.", "Ternyata dia bos barunya.",
-    "Makan ramyeon malam-malam itu kode.", "Dia sakit, yang jagain malah ketiduran.", "Second lead-nya kasihan banget.", "Akhirnya ciuman, kameranya muter tiga kali.",
-    "Mantannya balik dari luar negeri.", "Ibunya datang bawa amplop.", "Ternyata mereka udah ketemu waktu kecil.", "Lagi bahagia-bahagianya, malah jadi curiga.",
-    "Kecelakaan, terus hilang ingatan.", "Putus, katanya demi kebaikan dia.", "Satu tahun kemudian.", "Tamat. Habis ini nonton apa?",
-  ];
-  // Letak lubang layar, kaki penonton, dan tepi payung di tiap gambar, dalam persen. Dihitung oleh skrip render
-  const LETAK = /*LETAK*/{"beranda":{"rasio":1.7778,"lubang":{"--kiri":63.91,"--atas":18.54,"--lebar":28.07,"--tinggi":23.64},"langkah":[[4.99,87.06],[8.5,84.25],[12.0,81.43],[15.51,78.62],[19.02,75.8],[22.53,72.99],[26.04,70.17],[29.54,67.36],[33.05,64.54],[36.56,61.73],[40.07,58.91],[43.57,56.1],[47.08,53.28],[50.59,50.47],[54.1,47.65],[57.61,44.84]],"payung":{"--lebar":21.44,"--tinggi":26.85,"--jangkar-x":27.27,"--jangkar-y":89.68},"hujan":{"--kiri":8.18,"--atas":25.16,"--lebar":38.18,"--tinggi":64.52}},"beranda-hp":{"rasio":0.8182,"lubang":{"--kiri":7.07,"--atas":14.74,"--lebar":71.01,"--tinggi":30.61},"langkah":[[9.66,85.35],[14.63,82.73],[19.6,80.11],[24.58,77.5],[29.55,74.88],[34.52,72.27],[39.49,69.65],[44.47,67.04],[49.44,64.42],[54.41,61.81],[59.39,59.19],[64.36,56.57],[69.33,53.96],[74.3,51.34],[79.28,48.73],[84.25,46.11]],"payung":{"--lebar":39.07,"--tinggi":22.52,"--jangkar-x":27.27,"--jangkar-y":89.68},"hujan":{"--kiri":9.71,"--atas":28.71,"--lebar":35.13,"--tinggi":60.97}},"dunia":{"lubang":{"--kiri":59.51,"--atas":37.84,"--lebar":25.44,"--tinggi":34.36},"hujan":{"--kiri":37.44,"--atas":64.38,"--lebar":8.82,"--tinggi":22.48}},"galeri":{"lubang":{"--kiri":54.32,"--atas":32.9,"--lebar":30.1,"--tinggi":33.44},"hujan":{"--kiri":31.77,"--atas":58.65,"--lebar":8.82,"--tinggi":22.48}},"jurnal":{"lubang":{"--kiri":54.16,"--atas":31.8,"--lebar":30.54,"--tinggi":38.1},"hujan":{"--kiri":35.47,"--atas":64.38,"--lebar":8.82,"--tinggi":22.48}},"vibegrid":{"lubang":{"--kiri":54.41,"--atas":42.77,"--lebar":31.82,"--tinggi":28.37},"hujan":{"--kiri":37.44,"--atas":64.38,"--lebar":8.82,"--tinggi":22.48}},"koleksi":{"lubang":{"--kiri":57.38,"--atas":32.9,"--lebar":25.9,"--tinggi":34.64},"hujan":{"--kiri":37.44,"--atas":64.38,"--lebar":8.82,"--tinggi":22.48}}};
-  const layar = document.getElementById("hero-bg"), hero = layar.parentElement, page = layar.dataset.page;
-  const berkas = (nama) => new URL(`kdrama/${nama}.webp`, document.querySelector('script[src*="kdrama.js"]').src).href;
-  const pasang = (el, kotak) => { for (const [k, v] of Object.entries(kotak)) el.style.setProperty(k, v + "%"); };
-  const plat = document.createElement("div"); plat.className = "plat"; plat.setAttribute("aria-hidden", "true");
-  plat.innerHTML = '<div class="gambar siang"></div><div class="gambar malam"></div>';
-  layar.before(plat); plat.prepend(layar);
-  const gambar = (el, nama) => { el.querySelectorAll(":scope > .gambar").forEach((g) => { g.style.backgroundImage = `url("${berkas(`${nama}-${g.classList.contains("siang") ? "siang" : "malam"}`)}")`; }); };
-  const HUJAN = '<i class="hujan"><i></i><i></i></i><i class="riak"></i><i class="riak"></i>';
+  const jam = new Date().getHours(), bulan = new Date().getMonth();
+  // Tiap halaman: judulnya, lalu daftar gambar [berkas, nama lain kalau perlu, kelompok]
+  const HALAMAN = {
+    beranda: { judul: "Udah nangis di episode berapa?", gambar: ["bukchon", "namsan", "jumunjin", "istana", "sungaihan", "gang", "rooftop"].map((b) => [b]) },
+    dunia: { judul: "Kamu tim yang mana?", gambar: ["dingin", "pejuang", "sahabat", "pengelana", "joseon"].map((b) => [b]) },
+    galeri: { judul: "Hari ini tayang jam berapa?", gambar: [["pagi", "Pagi", "Waktu"], ["siang", "Siang", "Waktu"], ["sore", "Sore", "Waktu"], ["malam", "Malam", "Waktu"], ["semi", "Semi", "Musim"], ["panas", "Panas", "Musim"], ["gugur", "Gugur", "Musim"], ["salju", "Dingin", "Musim"]], mulai: jam < 5 ? 3 : jam < 11 ? 0 : jam < 15 ? 1 : jam < 18 ? 2 : 3 },
+    jurnal: { judul: "Lagi pengin cerita yang gimana?", gambar: ["healing", "hujan", "sageuk", "retro"].map((b) => [b]) },
+    vibegrid: { judul: "Itu lho, yang ada payungnya.", gambar: [["berdua", "Payung"], ["hujan", "Hujan"], ["pagi", "Kafe"], ["joseon", "Hanbok"], ["semi", "Sakura"], ["salju", "Salju"], ["gang", "Lampu jalan"]] },
+    koleksi: { judul: "Hari ini sampai sini dulu.", gambar: [["sungaihan", "Suasana & Latar"], ["piknik", "Momen Ikonik"], ["ramyun", "Properti Kecil"]] },
+  };
+  const LAMA = 8000, GANTI = 3200; // jeda antar gambar dan lama melukisnya, dalam milidetik
+  const layar = document.getElementById("hero-bg"), hero = layar.parentElement, halaman = layar.dataset.page, { judul, gambar, mulai = 0 } = HALAMAN[halaman];
+  const alamat = (nama) => new URL(`kdrama/${nama}.webp`, document.querySelector('script[src*="kdrama.js"]').src).href;
+  hero.querySelector(".credit").remove(); hero.querySelector(".asli").remove(); hero.querySelector(".sub").textContent = judul;
 
-  if (page !== "beranda") {
-    const { lubang, hujan } = LETAK[page];
-    gambar(plat, page); pasang(layar, lubang);
-    const air = document.createElement("div"); air.className = "air"; air.innerHTML = HUJAN; pasang(air, hujan); plat.append(air);
-  } else {
-    const hp = matchMedia("(max-width:900px)"), payung = document.createElement("div"), takarir = document.createElement("p"), geser = document.createElement("input"), kendali = document.createElement("div");
-    payung.className = "payung"; payung.innerHTML = `<div class="gambar siang"></div><div class="gambar malam"></div><div class="air">${HUJAN}</div>`;
-    takarir.className = "takarir"; geser.className = "geser-payung";
-    Object.assign(geser, { type: "range", min: 1, max: 16, value: 1 }); geser.setAttribute("aria-label", "Episode");
-    kendali.className = "kendali"; kendali.innerHTML = '<button class="pause" type="button"></button><span>Geser payungnya di tangga</span>';
-    plat.removeAttribute("aria-hidden"); plat.append(payung, takarir, geser); hero.append(kendali);
-    let episode = 1, jalan = !calm, timer, milikku = null;
-    const tampil = slideshow(layar, EPISODES.map((_, i) => scene(world, i)), { every: 2e9, onShow: (s) => { hero.querySelector(".credit").textContent = `Adegan: ${s.title}`; } });
-    const tombol = kendali.querySelector(".pause"), label = () => { tombol.title = jalan ? "Jeda" : "Naik tangga lagi"; tombol.setAttribute("aria-label", jalan ? "Jeda payung" : "Jalankan payung"); tombol.classList.toggle("off", !jalan); };
-    const taruh = () => { // posisi payung dan pegangannya di anak tangga
-      const l = LETAK[hp.matches ? "beranda-hp" : "beranda"], [x, y] = l.langkah[episode - 1];
-      payung.style.left = `${x}%`; payung.style.top = `${y}%`; payung.style.setProperty("--n", episode - 1);
+  // Kotak cat: tiap pilihan punya satu olesan warna dari gambarnya
+  const panel = hero.querySelector(".wrap"), pilihan = document.createElement("div"), kata = document.createElement("p"), kertas = document.createElement("div"), kanvas = document.createElement("canvas"), tulisan = document.createElement("p");
+  pilihan.className = "pilihan"; kata.className = "kata"; kertas.className = "lukisan"; kertas.setAttribute("aria-hidden", "true"); tulisan.className = "tangan"; tulisan.lang = "ko";
+  pilihan.innerHTML = [...Map.groupBy(gambar.map((g, i) => ({ b: g[0], nama: g[1] ?? DUNIA_KDRAMA[g[0]][0], kelompok: g[2] ?? "", i })), (g) => g.kelompok)]
+    .map(([nama, isi]) => `<div role="group" aria-label="${nama || "Pilih gambar"}">${nama ? `<span aria-hidden="true">${nama}</span>` : ""}<div>${isi.map((g) => `<button type="button" data-ke="${g.i}" style="--cat:${DUNIA_KDRAMA[g.b][6]}">${g.nama}</button>`).join("")}</div></div>`).join("") + '<button class="pause" type="button"></button>';
+  panel.append(pilihan, kata); kertas.append(kanvas, tulisan); layar.replaceWith(kertas);
+
+  const muat = new Map(), satu = async (src) => { const m = new Image(); m.src = src; await m.decode(); return m; };
+  const ambil = (b) => muat.get(b) ?? muat.set(b, Promise.all([satu(alamat(b)), satu(alamat("garis/" + b))]).then(([warna, garis]) => ({ warna, garis, fokus: DUNIA_KDRAMA[b][5] })).catch((e) => { muat.delete(b); throw e; })).get(b);
+  let lukis;
+
+  const gl = kanvas.getContext("webgl", { alpha: true, antialias: false, powerPreference: "low-power" });
+  if (gl) {
+    const VERT = "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
+    const FRAG = `precision highp float;
+uniform sampler2D A,B,L,N; uniform vec2 R; uniform float K,a,b,f,g,G,S; // K: jalannya lukisan 0..1, S: 1 kalau tepi kirinya memudar ke kertas, 0 kalau tepi bawahnya (HP)
+float n(vec2 u){return texture2D(N,u).r;}
+vec2 letak(vec2 p,float r,float x){float k=R.x/R.y;return k>r?vec2(p.x,(p.y-.5)*r/k+.5):vec2(clamp(x-.5*k/r,0.,1.-k/r)+p.x*k/r,p.y);}
+void main(){
+  vec2 p=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y)/R, s=p*R/max(R.x,R.y);
+  float kasar=n(s*.9)*.6+n(s*3.1+.2)*.28+n(s*9.)*.12;
+  // Tepi cat: tidak rata, berhenti sebelum tepi kertas
+  float jarak=mix(min(1.-p.y,min(p.x,1.-p.x)+.05),min(p.x*.62,min(1.-p.y,p.y+.10)),S), jauh=jarak-.02-(kasar-.36)*.26, tepi=smoothstep(.0,.012,jauh);
+  vec3 lama=texture2D(A,letak(p,a,f)).rgb, baru=texture2D(B,letak(p,b,g)).rgb; float garis=texture2D(L,letak(p,b,g)).r;
+  float hilang=smoothstep(0.,.34,K*1.5-kasar*.5);                                        // gambar lama mengering dan pudar
+  float tarik=smoothstep(0.,.10,(K-.10)*2.3-(p.x*.55+p.y*.25+kasar*.35));                // garis tinta ditarik dari kiri atas
+  float basah=smoothstep(0.,.16,(K-.36)*1.95-(1.-kasar)*.72-distance(p,vec2(.55,.5))*.34);  // cat merembes dari tengah
+  basah=mix(basah,1.,step(1.,K));
+  vec3 c=mix(lama,vec3(1.),hilang);
+  c=mix(c,vec3(.29,.23,.2),garis*tarik*(1.-basah)*.9);
+  c=mix(c,baru,basah);
+  c=mix(c,baru*baru,basah*(1.-basah)*2.2*step(K,.999));   // tepi cat yang masih basah lebih pekat
+  c=mix(c,c*c,(1.-smoothstep(.0,.02,jauh))*.6);           // pigmen mengumpul di pinggir
+  c*=G; gl_FragColor=vec4(c*tepi,tepi);
+}`;
+    const prog = gl.createProgram();
+    [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, FRAG]].forEach(([jenis, kode]) => { const s = gl.createShader(jenis); gl.shaderSource(s, kode); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s)); gl.attachShader(prog, s); });
+    gl.linkProgram(prog); gl.useProgram(prog);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(gl.getAttribLocation(prog, "p"), 2, gl.FLOAT, false, 0, 0);
+    const U = Object.fromEntries([..."ABLNRKabfgGS"].map((x) => [x, gl.getUniformLocation(prog, x)]));
+    const isi = (unit, m) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, m); };
+    [0, 1, 2, 3].forEach((unit) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); const w = unit === 3 ? gl.REPEAT : gl.CLAMP_TO_EDGE; [[gl.TEXTURE_WRAP_S, w], [gl.TEXTURE_WRAP_T, w], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]].forEach(([x, y]) => gl.texParameteri(gl.TEXTURE_2D, x, y)); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([255, 255, 255, 255])); });
+    "ABLN".split("").forEach((x, i) => gl.uniform1i(U[x], i)); gl.uniform1f(U.a, 1.46);
+    // Derau yang tepinya menyambung, untuk tepi cat dan rembesannya
+    const D = 256, derau = new Uint8Array(D * D * 4), kisi = [4, 8, 16, 32, 64].map((k) => ({ k, v: Float32Array.from({ length: k * k }, Math.random) })), halus = (x) => x * x * (3 - 2 * x);
+    for (let y = 0; y < D; y++) for (let x = 0; x < D; x++) {
+      let v = 0, bobot = 0.5;
+      for (const { k, v: t } of kisi) { const X = (x / D) * k, Y = (y / D) * k, i = X | 0, j = Y | 0, fx = halus(X - i), fy = halus(Y - j), at = (p, q) => t[(q % k) * k + (p % k)]; v += bobot * ((at(i, j) * (1 - fx) + at(i + 1, j) * fx) * (1 - fy) + (at(i, j + 1) * (1 - fx) + at(i + 1, j + 1) * fx) * fy); bobot /= 2; }
+      derau.fill(Math.min(255, v * 262), (y * D + x) * 4, (y * D + x) * 4 + 4);
+    }
+    gl.activeTexture(gl.TEXTURE3); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, D, D, 0, gl.RGBA, gl.UNSIGNED_BYTE, derau);
+
+    let kini = null, awal = 0, antre = null, bingkai = 0;
+    const gambarkan = (t) => {
+      bingkai = 0;
+      const k = !awal ? 1 : calm ? 1 : Math.min(1, (t - awal) / GANTI);
+      gl.uniform1f(U.K, k); gl.uniform1f(U.G, document.documentElement.dataset.theme === "dark" ? 0.8 : 1);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      if (k < 1) bingkai = requestAnimationFrame(gambarkan);
+      else if (awal) { awal = 0; if (antre) { const m = antre; antre = null; lukis(m); } }
     };
-    const susun = () => {
-      const l = LETAK[hp.matches ? "beranda-hp" : "beranda"], hpTag = hp.matches ? "-hp" : "", [a, b] = [l.langkah[0], l.langkah[15]];
-      gambar(plat, "beranda" + hpTag); gambar(payung, "payung" + hpTag);
-      pasang(layar, l.lubang); pasang(takarir, l.lubang); pasang(payung, l.payung); pasang(payung.querySelector(".air"), l.hujan);
-      // Penggeser dimiringkan mengikuti tangga
-      const dx = b[0] - a[0], dy = (b[1] - a[1]) / l.rasio, panjang = Math.hypot(dx, dy);
-      geser.style.setProperty("--anak", `${panjang / 15}cqw`); geser.style.width = `${(panjang * 16) / 15}%`; geser.style.left = `${(a[0] + b[0]) / 2}%`; geser.style.top = `${(a[1] + b[1]) / 2}%`; geser.style.rotate = `${Math.atan2(dy, dx)}rad`;
-      taruh();
+    const lagi = () => { if (!bingkai) bingkai = requestAnimationFrame(gambarkan); };
+    lukis = (m) => {
+      if (awal) return void (antre = m); // selesaikan dulu yang sedang dilukis
+      if (kini) { isi(0, kini.warna); gl.uniform1f(U.a, kini.warna.naturalWidth / kini.warna.naturalHeight); gl.uniform1f(U.f, kini.fokus); }
+      isi(1, m.warna); isi(2, m.garis); gl.uniform1f(U.b, m.warna.naturalWidth / m.warna.naturalHeight); gl.uniform1f(U.g, m.fokus);
+      kini = m; awal = performance.now(); lagi();
     };
-    const ke = (n, muat = true) => {
-      episode = n; geser.value = n; taruh();
-      const [judul, isi] = milikku && n === milikku.langkah ? [milikku.judul, milikku.isi] : [`Episode ${n}`, EPISODES[n - 1]];
-      takarir.innerHTML = `<b>${esc(judul)}</b>${esc(isi)}`; geser.setAttribute("aria-valuetext", `${judul}. ${isi}`);
-      payung.classList.remove("loncat"); payung.offsetWidth; payung.classList.add("loncat");
-      if (muat) tampil(n - 1);
-      clearTimeout(timer); if (jalan) timer = setTimeout(lanjut, 5000);
-    };
-    const lanjut = () => (document.hidden || hero.getBoundingClientRect().bottom < 80 ? (timer = setTimeout(lanjut, 1500)) : ke((episode % 16) + 1));
-    const berhenti = () => { jalan = false; clearTimeout(timer); label(); };
-    geser.addEventListener("input", () => { berhenti(); ke(+geser.value); });
-    tombol.addEventListener("click", () => { if (jalan) return berhenti(); jalan = true; label(); ke((episode % 16) + 1); });
-    hp.addEventListener("change", susun);
-    susun(); label(); ke(1, false);
-    // Sudah punya rak: payungnya berdiri di episode terakhir yang ditandai
-    window.naikKe = (judul, progress, total) => {
-      milikku = { langkah: Math.min(16, Math.max(1, Math.ceil((progress / total) * 16))), judul, isi: progress ? `Kamu di episode ${progress} dari ${total}.` : `Belum mulai, ada ${total} episode.` };
-      berhenti(); ke(milikku.langkah);
-    };
+    new ResizeObserver(() => { const w = kertas.clientWidth, h = kertas.clientHeight, r = Math.min(devicePixelRatio, 1400 / w); if (!w) return; kanvas.width = w * r; kanvas.height = h * r; gl.viewport(0, 0, kanvas.width, kanvas.height); gl.uniform2f(U.R, kanvas.width, kanvas.height); gl.uniform1f(U.S, innerWidth > 900 ? 1 : 0); lagi(); }).observe(kertas);
+    new MutationObserver(lagi).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  } else { // tanpa WebGL: gambar biasa
+    kanvas.remove(); kertas.classList.add("polos"); lukis = (m) => { kertas.style.backgroundImage = `url("${m.warna.src}")`; };
   }
+
+  let kini = mulai, jalan = !calm, giliran = 0, timer; const jumlah = gambar.length;
+  const jeda = pilihan.querySelector(".pause"), label = () => { jeda.title = jalan ? "Jeda pergantian gambar" : "Putar pergantian gambar"; jeda.setAttribute("aria-label", jeda.title); jeda.classList.toggle("off", !jalan); };
+  const berikut = () => { clearTimeout(timer); if (jalan) timer = setTimeout(() => (document.hidden || hero.getBoundingClientRect().bottom < 0 ? berikut() : ke((kini + 1) % jumlah)), LAMA); };
+  const ke = async (i, b = gambar[i][0]) => {
+    const ini = ++giliran, [, korea, kalimat, , , , cat] = DUNIA_KDRAMA[b]; kini = i;
+    pilihan.querySelectorAll("[data-ke]").forEach((x) => x.setAttribute("aria-pressed", +x.dataset.ke === i && gambar[i][0] === b));
+    pilihan.scrollTo({ left: pilihan.querySelector(`[data-ke="${i}"]`).offsetLeft - 60, behavior: calm ? "auto" : "smooth" }); // di HP pilihannya satu baris yang bisa digeser
+    try { const m = await ambil(b); if (ini !== giliran) return; lukis(m); } catch { if (ini === giliran) berikut(); return; }
+    kata.textContent = kalimat; tulisan.textContent = korea; tulisan.style.animation = "none"; tulisan.offsetWidth; tulisan.style.animation = "";
+    document.documentElement.style.setProperty("--cat", cat); // olesan di belakang judul bagian ikut warna gambarnya
+    berikut(); setTimeout(() => { if (jalan) ambil(gambar[(i + 1) % jumlah][0]).catch(() => {}); }, 1500);
+  };
+  pilihan.addEventListener("click", (e) => { const x = e.target.closest("button"); if (!x) return; if (x === jeda) { jalan = !jalan; label(); berikut(); } else ke(+x.dataset.ke); });
+  label(); ke(kini);
+
+  if (typeof pasangKatalog === "function") pasangKatalog({
+    halaman, benda: DUNIA_KDRAMA, map: "kdrama", lang: "ko", judul: "Isi buku ceritanya", ket: "Isi buku cerita K-drama, sudah dikelompokkan.", contoh: "payung",
+    unsur: [["Payung", "Payung"], ["Hujan", "Hujan"], ["Kafe", "Kafe"], ["Hanbok", "Hanbok"], ["Sakura", "Sakura"], ["Salju", "Salju"], ["Lampu", "Lampu jalan"]],
+    folder: [["suasana", "Suasana & Latar", "Jalanan, kafe, pantai, dan semua yang enak dilihat."], ["momen", "Momen Ikonik", "Payung berdua, nunggu bus, dan orang-orangnya."], ["properti", "Properti Kecil", "Kopi, ramyun, surat, gembok, dan payung bening."]],
+    buka: (b) => { ke(kini, b); scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" }); },
+  });
 }

@@ -32,8 +32,10 @@ modul 1 demo/
     ├── assets/config.js          Alamat API (satu-satunya tempat)
     ├── assets/auth.js            Fungsi api(), token, role, login, logout
     ├── assets/dunia.css          Gaya dunia Anime
-    ├── assets/kdrama.css, .js    Gaya dunia K-drama, gambarnya di assets/kdrama/
+    ├── assets/kdrama.css, .js    Buku cerita cat air dunia K-drama, gambarnya di assets/kdrama/
+    ├── assets/katalog.js         Katalog di Cari dan folder tema di Koleksi (donghua, K-drama)
     ├── assets/cermin.css, .js    Lukisan dan pantulannya, untuk C-drama dan donghua
+    ├── assets/cerita.css, .js    Lukisan di belakang isi halaman K-drama, C-drama, dan donghua
     ├── assets/donghua.css, .js   Warna, isi, dan katalog donghua, gambarnya di assets/donghua/
     ├── index.html                Halaman pilih dunia dan judul terbaru dari API
     ├── anime.html                Beranda dunia Anime

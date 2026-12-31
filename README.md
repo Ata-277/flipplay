@@ -87,7 +87,8 @@ Semua passwordnya `password`.
 | Jadwal tayang | Buka menu **Jadwal**, lalu pilih harinya. |
 | Rekomendasi | Buka menu **Rekomendasi**, lalu ketik judul yang baru selesai ditonton. |
 | Cari judul | Buka menu **Cari**, ketik judulnya, atau pilih suasananya. |
-| Katalog donghua | Di dunia Donghua, buka menu **Cari**, lalu pilih unsur seperti Api atau Naga. Klik gambarnya untuk melihat ukuran besar. |
+| Katalog gambar | Di dunia Donghua atau K-drama, buka menu **Cari**, lalu pilih unsur seperti Naga atau Payung. Klik gambarnya untuk melihat ukuran besar. |
+| Folder tema | Di dunia Donghua atau K-drama, buka menu **Koleksi**, gulir ke **Folder tema**, lalu klik foldernya. |
 | Mode gelap | Klik ikon bulan di menu atas. |
 
 ### Akun

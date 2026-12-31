@@ -37,8 +37,8 @@ main>.tulis.pantul{inset:var(--hero) 0 auto;height:var(--hero);transform:scaleY(
 @keyframes turun{from{clip-path:inset(0 0 100%)}to{clip-path:inset(0)}}
 
 /* Kaca */
-html:is([data-dunia=c_drama],[data-dunia=donghua]) :is(.scene>.wrap,.page-hero>.wrap,.strip,.strip+section,.page-hero+section,#sec-shelf,#sec-shelf+section){background:var(--kaca);-webkit-backdrop-filter:blur(13px) brightness(1.08);backdrop-filter:blur(13px) brightness(1.08);border:1px solid var(--tepi);box-shadow:var(--bayang-kaca)}
-html:is([data-dunia=c_drama],[data-dunia=donghua])[data-theme=dark] :is(.scene>.wrap,.page-hero>.wrap,.strip,.strip+section,.page-hero+section,#sec-shelf,#sec-shelf+section){-webkit-backdrop-filter:blur(13px);backdrop-filter:blur(13px)}
+html:is([data-dunia=c_drama],[data-dunia=donghua]) :is(.scene>.wrap,.page-hero>.wrap,.strip){background:var(--kaca);-webkit-backdrop-filter:blur(13px) brightness(1.08);backdrop-filter:blur(13px) brightness(1.08);border:1px solid var(--tepi);box-shadow:var(--bayang-kaca)}
+html:is([data-dunia=c_drama],[data-dunia=donghua])[data-theme=dark] :is(.scene>.wrap,.page-hero>.wrap,.strip){-webkit-backdrop-filter:blur(13px);backdrop-filter:blur(13px)}
 html:is([data-dunia=c_drama],[data-dunia=donghua]) :is(.scene,.page-hero)>.wrap{--muted:#2f373a;position:relative;z-index:2;width:min(480px,calc(100% - 40px));margin:0 auto 0 max(20px,calc(50% - 572px));padding:28px 30px 24px;color:var(--ink)}
 html:is([data-dunia=c_drama],[data-dunia=donghua]) :is(.scene,.page-hero) .sub{color:var(--ink);font-family:var(--judul);font-weight:560;text-align:left;font-size:clamp(2.3rem,4vw,3.5rem);line-height:1;letter-spacing:-.02em;-webkit-text-stroke:0}
 html:is([data-dunia=c_drama],[data-dunia=donghua]) :is(.scene,.page-hero) .wrap>p:not(.asli,.sub){max-width:44ch;margin:12px 0 0;font-size:17px;text-align:left;text-wrap:pretty}
@@ -63,11 +63,11 @@ html:is([data-dunia=c_drama],[data-dunia=donghua]) .pick.flat{background:#0c0e0f
 .pilihan .pause.off::before{border:solid transparent;border-width:8px 0 8px 14px;border-left-color:currentColor;width:0;height:0}
 
 /* Section bawah: mengapung di atas pantulannya. Jaraknya disisakan supaya pantulannya kelihatan */
-html:is([data-dunia=c_drama],[data-dunia=donghua]) :is(.strip+section,.page-hero+section,#sec-shelf,#sec-shelf+section){width:min(1144px,calc(100% - 40px));max-width:none;margin:0 auto;padding:36px 40px 42px}
+html:is([data-dunia=c_drama],[data-dunia=donghua]) :is(.strip+section,.page-hero+section,#sec-shelf,#sec-shelf+section){width:min(1144px,calc(100% - 40px));max-width:none;margin:0 auto;padding-inline:0}
 html:is([data-dunia=c_drama],[data-dunia=donghua]) :is(.page-hero+section,#sec-shelf:not(.hidden),#sec-shelf.hidden+section){margin-top:calc(var(--hero,80vh)*.46)}
-html:is([data-dunia=c_drama],[data-dunia=donghua]) #sec-shelf:not(.hidden)+section{margin-top:28px}
+html:is([data-dunia=c_drama],[data-dunia=donghua]) #sec-shelf:not(.hidden)+section{margin-top:0}
 html:is([data-dunia=c_drama],[data-dunia=donghua]) :is(.strip+section,.page-hero+section,#sec-shelf,#sec-shelf+section) .sec-head{margin-top:0}
-html:is([data-dunia=c_drama],[data-dunia=donghua]):not([data-theme=dark]) :is(.strip,.strip+section,.page-hero+section,#sec-shelf,#sec-shelf+section){--muted:#2f373a;background:linear-gradient(165deg,rgba(255,255,255,.72),rgba(255,255,255,.64) 40%,rgba(255,255,255,.76))}
+html:is([data-dunia=c_drama],[data-dunia=donghua]):not([data-theme=dark]) .strip{--muted:#2f373a;background:linear-gradient(165deg,rgba(255,255,255,.72),rgba(255,255,255,.64) 40%,rgba(255,255,255,.76))}
 html:is([data-dunia=c_drama],[data-dunia=donghua]) .strip{position:relative;width:min(1144px,calc(100% - 40px));min-height:84px;margin:calc(var(--hero,80vh)*.46) auto 28px;color:var(--ink)}
 html:is([data-dunia=c_drama],[data-dunia=donghua])[data-theme=dark] .strip{--ink:#eceff0;--muted:#a6b0b3}
 html:is([data-dunia=c_drama],[data-dunia=donghua]) .strip .wrap{padding:6px 40px}
@@ -131,7 +131,6 @@ html:is([data-dunia=c_drama],[data-dunia=donghua]) dialog{background:var(--paper
   .pilihan{display:flex;gap:4px 22px;overflow-x:auto;padding-right:0;margin-inline:-20px;padding-inline:20px;scrollbar-width:none}
   .pilihan>div:has(span),.pilihan>div,.pilihan>div>div{display:flex;flex-wrap:nowrap;align-items:baseline;gap:14px}
   .pilihan :is(button,span){white-space:nowrap}.pilihan .pause{position:sticky;order:-1;left:0;top:auto;right:auto;flex:none;margin-left:-8px;background:color-mix(in srgb,var(--paper) 86%,transparent)}
-  html:is([data-dunia=c_drama],[data-dunia=donghua]) :is(.strip+section,.page-hero+section,#sec-shelf,#sec-shelf+section){padding:26px 20px 30px}
   html:is([data-dunia=c_drama],[data-dunia=donghua]) .strip .wrap{padding:6px 20px}
   html:is([data-dunia=c_drama],[data-dunia=donghua]) .faces{padding-bottom:90px}
   .pilihan [data-ke]{padding-block:7px 4px}

@@ -52,6 +52,7 @@
   <link rel="stylesheet" href="assets/kdrama.css" />
   <link rel="stylesheet" href="assets/cermin.css" />
   <link rel="stylesheet" href="assets/donghua.css" />
+  <link rel="stylesheet" href="assets/cerita.css" />
 </head>
 <body>
   <a href="#konten" class="skip">Langsung ke isi</a>
@@ -88,6 +89,11 @@
       <ol class="hours" id="slots"></ol>
       <p class="note hidden" id="note" role="status"></p>
     </section>
+
+    <section class="wrap sec hidden" aria-labelledby="h-mading">
+      <div class="sec-head"><h2 id="h-mading">Mading seminggu</h2><p>Klik harinya buat lihat jadwal lengkapnya.</p></div>
+      <ul class="mading" id="mading"></ul>
+    </section>
   </main>
 
   <footer>
@@ -104,6 +110,7 @@
   <script src="assets/kdrama.js"></script>
   <script src="assets/donghua.js"></script>
   <script src="assets/cermin.js"></script>
+  <script src="assets/cerita.js"></script>
   <script src="assets/auth.js"></script>
   <script>
     const $ = (id) => document.getElementById(id), hari = ["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
@@ -115,7 +122,7 @@
     // Minggu berjalan: hari ini sampai 6 hari ke depan
     const start = weekStart(), from = start / 1000;
     const days = Array.from({ length: 7 }, () => []), dramaLoaded = new Set();
-    let day = 0, loading = 0, failed = null;
+    let day = 0, loading = 0, failed = null; const terisi = new Set(); // hari yang datanya sudah datang
 
     // Satu baris per jam: yang tayang bareng tampil bersebelahan. Yang jamnya belum ada ditaruh paling bawah
     const hours = (list) => [...Map.groupBy(list, (x) => (x.timed ? x.at : 0))].sort(([a], [b]) => (a || Infinity) - (b || Infinity));
@@ -123,6 +130,12 @@
       <ul class="onair">${list.map((x) => `<li><img src="${esc(x.img)}" alt="" loading="lazy"><div><h3><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title)}</a></h3>
         <p>${typeLabel[x.type]}, ${epsText(x).toLowerCase()}${x.eps ? ` dari ${x.eps}` : ""}</p></div></li>`).join("")}</ul></li>`;
     const dayName = (i) => { const d = new Date(start.getTime() + i * 864e5); return `${hari[d.getDay()]} ${d.getDate()}`; };
+    // Mading: ringkasan 7 hari, dipakai dunia yang punya jalan cerita (K-drama, C-drama, donghua)
+    const mading = () => {
+      if (world === "anime") return;
+      $("mading").innerHTML = days.map((list, i) => { const urut = [...list].sort((a, b) => (a.timed ? a.at : Infinity) - (b.timed ? b.at : Infinity));
+        return `<li><button type="button" data-i="${i}" aria-pressed="${i === day}"><b>${i ? dayName(i) : "Hari ini"}</b>${urut.slice(0, 4).map((x) => `<span><time>${x.timed ? jam(x.at) : "?"}</time>${esc(x.title)}</span>`).join("") || `<small>${terisi.has(i) ? "Belum ada yang tayang." : "Memuat..."}</small>`}${urut.length > 4 ? `<small>${urut.length - 4} lagi</small>` : ""}</button></li>`; }).join("");
+    };
     const render = () => {
       const now = Date.now() / 1000, list = days[day];
       const past = list.filter((x) => x.timed && x.at <= now), soon = list.filter((x) => !past.includes(x));
@@ -135,6 +148,7 @@
       const text = loading ? "Memuat jadwal..." : failed ? errorText(failed) : past.length && !soon.some((x) => x.timed) ? "Semua jadwal hari ini yang ada jamnya sudah tayang." : soon.length ? "" : `Tidak ada yang tayang ${day ? dayName(day) : "hari ini"}.`;
       $("note").innerHTML = text + (text && !loading && !failed && day < 6 ? `<button class="btn" type="button" data-i="${day + 1}">Lihat ${dayName(day + 1)}</button>` : "");
       $("note").classList.toggle("hidden", !text);
+      mading();
     };
     const add = (list) => list.forEach((x) => { const i = Math.floor((x.at - from) / DAY); if (days[i] && !days[i].some((y) => y.title === x.title && y.at === x.at)) days[i].push(x); });
     const task = async (work) => { loading++; render(); try { await work(); } catch (e) { failed = e; } loading--; render(); };
@@ -142,16 +156,21 @@
     // Drama diambil per hari yang dibuka, anime dan donghua sekali untuk seminggu
     const loadDrama = (i) => isAni || dramaLoaded.has(i) || (dramaLoaded.add(i), task(async () => add(await dramaDay(new Date(start.getTime() + i * 864e5).toLocaleDateString("sv")))));
     loadDrama(0);
+    if (world !== "anime") $("mading").closest("section").classList.remove("hidden");
+    // Isi mading: enam hari lainnya diambil satu per satu, supaya jatah permintaan TVMaze tidak habis sekaligus
+    if (!isAni) (async () => { for (let i = 0; i < 7; i++) { try { add(await dramaDay(new Date(start.getTime() + i * 864e5).toLocaleDateString("sv"))); } catch {} terisi.add(i); render(); } })();
     if (isAni) task(async () => {
       for (let p = 1; p <= 6; p++) {
         const d = await gql(SCHEDULE_QUERY, { p, a: from, b: from + 7 * DAY });
         add(animeSlots(d).filter((x) => x.type === world)); render(); // hari ini langsung tampil, hari lain menyusul
         if (!d.Page.pageInfo.hasNextPage) break;
       }
+      days.forEach((_, i) => terisi.add(i));
     });
 
     const pickDay = (e) => { const b = e.target.closest("[data-i]"); if (!b) return; day = +b.dataset.i; loadDrama(day); render(); $("days").children[day].focus(); };
     $("days").addEventListener("click", pickDay); $("note").addEventListener("click", pickDay);
+    $("mading").addEventListener("click", (e) => { if (!e.target.closest("[data-i]")) return; pickDay(e); $("days").scrollIntoView({ block: "center", behavior: calm ? "auto" : "smooth" }); });
 
     // Hitung mundur hidup tiap detik
     setInterval(() => { const now = Date.now() / 1000;

@@ -1,0 +1,131 @@
+/* ---------- Jalan cerita: lukisan di belakang semua isi halaman K-drama, C-drama, dan donghua. Isinya ditempel di atasnya ----------
+   Bahannya beda tiap dunia: K-drama kertas dan selotip, C-drama gulungan gantung hitam putih, donghua jimat berstempel merah */
+.cerita{position:relative;isolation:isolate;overflow-x:clip;--padat:#fffefa;--lembar:var(--padat);--tepi-lembar:0;--buram:none;--teduh:0 1px 2px rgba(59,45,39,.22),0 14px 26px -12px rgba(59,45,39,.45)}
+html[data-theme=dark] .cerita{--padat:#2f2825;--teduh:0 14px 26px -12px #000}
+html[data-dunia=c_drama] .cerita{--padat:#f8f9f9;--lembar:linear-gradient(165deg,rgba(255,255,255,.9),rgba(255,255,255,.74));--tepi-lembar:1px solid rgba(255,255,255,.85);--buram:blur(12px);--teduh:0 18px 40px -20px rgba(12,14,15,.7)}
+html[data-dunia=donghua] .cerita{--padat:#fafbff;--lembar:linear-gradient(165deg,rgba(255,255,255,.92),rgba(246,248,255,.78));--tepi-lembar:1px solid rgba(255,255,255,.85);--buram:blur(12px);--teduh:0 18px 40px -20px rgba(20,22,42,.75)}
+html[data-dunia=c_drama][data-theme=dark] .cerita{--padat:#1a1e1f;--lembar:linear-gradient(165deg,rgba(24,28,30,.9),rgba(12,14,15,.78));--tepi-lembar:1px solid rgba(255,255,255,.18)}
+html[data-dunia=donghua][data-theme=dark] .cerita{--padat:#1b1f38;--lembar:linear-gradient(165deg,rgba(27,31,56,.92),rgba(13,15,30,.8));--tepi-lembar:1px solid rgba(255,255,255,.18)}
+.gulungan{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.gulungan i{position:absolute;left:0;right:0;background:center/cover;-webkit-mask:url(kdrama/sambung.webp) center/100% 100%;mask:url(kdrama/sambung.webp) center/100% 100%}
+html[data-theme=dark] .gulungan{filter:brightness(.55) saturate(.9)}
+.udara{position:fixed;inset:0;z-index:0;width:100%;height:100%;pointer-events:none}
+html[data-dunia=c_drama] .udara{filter:grayscale(1)}
+.cerita>:is(section,.strip){position:relative;z-index:1}
+html:not([data-dunia=anime]) .cerita>.adegan.adegan{padding-top:110px;padding-bottom:190px;overflow:visible}
+html:is([data-dunia=c_drama],[data-dunia=donghua]) .cerita>.adegan.adegan{padding-top:44px}
+
+/* Yang bertulisan: selalu di atas lembar */
+.cerita .adegan>:is(.sec-head,.pickrow,.filters,.find,.controls .seek,.seek,.tools,.now:not(.hidden),.past,.ask,.note,.live-note:not(:empty),#result-info:not(:empty),#shelf-load:not(.hidden)),
+.cerita :is(.castrow>div:first-child,.hours>.hour,.shelf>li,.out,.benda>.sec-head,.benda>.pickrow,.folder button,.last .wrap,.strip){background:var(--lembar)!important;border:var(--tepi-lembar);-webkit-backdrop-filter:var(--buram);backdrop-filter:var(--buram);box-shadow:var(--teduh)}
+.cerita .adegan>.sec-head,.cerita .benda>.sec-head{position:relative;width:fit-content;max-width:100%;gap:8px 34px;margin:0 0 34px!important;padding:16px 26px 18px 30px!important}
+.cerita .adegan>:is(.pickrow,.filters),.cerita .benda>.pickrow{width:fit-content;max-width:100%;margin:0 0 10px;padding:10px 18px}
+.cerita .adegan>:is(.find,.seek,.tools){margin:0 0 14px;padding:18px 24px 22px}
+.cerita .adegan>.ask{margin:0 0 14px;padding:20px 28px 24px}
+.cerita .adegan>#picks{margin-bottom:34px}
+.cerita :is(.live-note:not(:empty),.out,#result-info:not(:empty),#shelf-load:not(.hidden)){width:fit-content;max-width:100%;margin:22px 0;padding:8px 16px}
+.cerita .adegan>.now{margin:14px 0;padding:12px 20px}.cerita .adegan>.past{margin-bottom:14px;padding:0 20px}
+.cerita .adegan .more{margin-top:44px}
+.cerita .adegan .btn:not([aria-pressed=true],.solid,.play,.light,:hover){background-color:var(--padat)!important}
+.cerita :is(.hours,.casts,.shelf){border:0}
+.cerita .hours>.hour{margin-bottom:14px;padding:20px 26px}
+.cerita .shelf>li{margin-bottom:14px;padding:18px 24px}
+.cerita .castrow{padding:0 0 46px;border:0;align-items:start}
+.cerita .castrow>div:first-child{padding:16px 20px 18px}
+.cerita .posters{gap:40px 30px}.cerita .people{gap:36px 24px}
+/* Kartu bergambar */
+html:not([data-dunia=anime]) .cerita :is(.poster,.person,.face){position:relative;padding:11px 11px 14px;background:var(--padat);box-shadow:var(--teduh);transition:rotate .45s cubic-bezier(.22,1.3,.36,1),translate .45s cubic-bezier(.22,1.3,.36,1)}
+html:not([data-dunia=anime]) .cerita :is(.poster>img,.poster>.cover,.person img){border:0;border-image:none}
+html:not([data-dunia=anime]) .cerita :is(.poster,.person):is(:hover,:focus-visible){translate:0 -6px}
+html:not([data-dunia=anime]) .cerita .folder button{padding:16px 18px 18px}
+
+/* Pesan kosong dan pesan error juga di atas lembar, supaya terbaca di atas lukisan */
+.cerita :is(#latest,#faces,#finish,#cast,#chars,#bday,#slots,#rec-out,#cd,#anime-grid,#lib)>p{grid-column:1/-1;width:fit-content;max-width:min(62ch,100%);padding:14px 20px;background:var(--lembar);border:var(--tepi-lembar);-webkit-backdrop-filter:var(--buram);backdrop-filter:var(--buram);box-shadow:var(--teduh);color:var(--ink)}
+.cerita>.wrap:has(#offline:not(.hidden)){position:relative;z-index:2;padding-bottom:90px}
+html:is([data-dunia=c_drama],[data-dunia=donghua]) .cerita>.wrap:has(#offline:not(.hidden)){margin-top:calc(var(--hero,80vh)*.46)}
+
+/* Mading seminggu */
+.mading{display:grid;grid-template-columns:repeat(4,1fr);gap:26px 22px;list-style:none}
+.mading button{width:100%;height:100%;min-height:170px;display:flex;flex-direction:column;gap:9px;padding:18px 18px 20px;border:0;background:var(--padat);color:var(--ink);box-shadow:var(--teduh);text-align:left;cursor:pointer;transition:translate .35s cubic-bezier(.22,1.3,.36,1)}
+.mading button:is(:hover,:focus-visible){translate:0 -5px}
+.mading b{font:700 21px/1.2 var(--judul)}
+.mading span{display:grid;grid-template-columns:46px 1fr;gap:8px;font-size:15px;line-height:1.35}
+.mading time{font-weight:600;font-variant-numeric:tabular-nums}.mading small{color:var(--muted);font-size:15px}
+.mading button[aria-pressed=true] b{text-decoration:underline;text-underline-offset:.2em}
+
+/* Benda dan tokoh kecil */
+.benda-kecil{position:absolute;z-index:1;right:3%;bottom:44px;width:min(180px,24vw);height:auto;pointer-events:none}
+html[data-theme=dark] .benda-kecil{filter:brightness(.75)}
+.benda-kecil.sepeda{right:0;bottom:70px;width:min(250px,30vw)}#rec-out~.sepeda,.adegan:has(#rec-out) .sepeda{bottom:-24px}#sec-shelf .benda-kecil:not(.gantung),.adegan:has(#slots) .kucing{bottom:-64px}.benda-kecil.pos{width:min(120px,18vw)}.benda-kecil.ransel{width:min(150px,20vw)}
+.benda-kecil.bangau{width:min(210px,28vw)}.benda-kecil.rubah{width:min(200px,26vw)}
+.benda-kecil.jalan{left:0;right:auto;bottom:-46px;width:min(170px,26vw)}
+.benda-kecil.perahu{width:min(270px,40vw);bottom:-20px}
+.benda-kecil.terbang{left:0;right:auto;bottom:10px;width:min(250px,38vw)}
+.benda-kecil.gantung{top:-36px;bottom:auto;right:2%;width:min(120px,18vw);transform-origin:50% 0;animation:ayun 5s ease-in-out infinite alternate}
+@keyframes ayun{from{rotate:-1.5deg}to{rotate:1.5deg}}
+@supports (animation-timeline:view()){@media (prefers-reduced-motion:no-preference){
+  .benda-kecil:is(.jalan,.terbang){animation:jalan linear both;animation-timeline:view()}
+  .benda-kecil.terbang{animation-name:terbang}
+  @keyframes jalan{from{translate:-30vw 0}25%{translate:-14vw -7px}50%{translate:4vw 0}75%{translate:22vw -7px}to{translate:40vw 0}}
+  @keyframes terbang{from{translate:-34vw 60px}50%{translate:26vw -10px}to{translate:88vw -90px}}
+}}
+
+/* ----- K-drama: kertas ditempel selotip, foto dijemur ----- */
+html[data-dunia=k_drama] .cerita>.strip{z-index:2;width:min(1144px,calc(100% - 40px));margin:-30px auto 0;rotate:-.4deg}
+html[data-dunia=k_drama] .cerita :is(.adegan,.benda)>.sec-head{rotate:-.7deg}
+html[data-dunia=k_drama] .cerita .hours>.hour:nth-child(2n){rotate:.25deg}html[data-dunia=k_drama] .cerita .mading li:nth-child(2n){rotate:1deg}html[data-dunia=k_drama] .cerita .mading li:nth-child(3n){rotate:-1.1deg}
+html[data-dunia=k_drama] .cerita :is(.sec-head::after,.poster::before,.pick::before,.last .wrap::before,.mading li::before,.people:not(.castrow *)>.person::before){content:"";position:absolute;z-index:3;top:-13px;left:50%;width:92px;height:27px;translate:-50%;rotate:-3deg;background:color-mix(in srgb,var(--cat) 55%,rgba(255,255,255,.72));opacity:.86;clip-path:polygon(0 0,3% 18%,0 36%,3% 54%,0 72%,3% 100%,97% 100%,100% 80%,97% 62%,100% 44%,97% 26%,100% 0)}
+.mading li{position:relative}
+html[data-dunia=k_drama] .cerita .sec-head::after{left:46px;width:78px;rotate:-24deg;top:-9px}
+html[data-dunia=k_drama] .cerita :is(.poster,.people:not(.castrow *)>.person):nth-child(3n+1){rotate:-1.8deg}html[data-dunia=k_drama] .cerita :is(.poster,.people:not(.castrow *)>.person):nth-child(3n+2){rotate:1.3deg;translate:0 12px}html[data-dunia=k_drama] .cerita :is(.poster,.people:not(.castrow *)>.person):nth-child(3n){rotate:-.6deg;translate:0 -4px}
+html[data-dunia=k_drama] .cerita :is(.poster,.person):is(:hover,:focus-visible){rotate:0deg}
+html[data-dunia=k_drama] .cerita #latest{display:flex;flex-wrap:wrap;gap:34px 40px}html[data-dunia=k_drama] .cerita #latest .poster{width:min(232px,42vw)}
+html[data-dunia=k_drama] .cerita :is(.faces,.castrow .people){position:relative;gap:26px;padding-top:34px;overflow:visible}html[data-dunia=k_drama] .cerita .castrow .people{gap:16px}
+html[data-dunia=k_drama] .cerita :is(.faces,.castrow .people)::before{content:"";position:absolute;left:-10%;right:-10%;top:-6px;height:30px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 30' preserveAspectRatio='none'%3E%3Cpath d='M0 3Q120 31 240 3' fill='none' stroke='%234a3a33' stroke-width='1.8' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") 50% 0/calc(100%/6) 100%;pointer-events:none}
+html[data-dunia=k_drama] .cerita :is(.face,.castrow .person){transform-origin:50% -22px;animation:ayun 6s ease-in-out infinite alternate}
+html[data-dunia=k_drama] .cerita .face{padding:10px 10px 0;overflow:visible}html[data-dunia=k_drama] .cerita .castrow .person{padding:8px 8px 10px}
+html[data-dunia=k_drama] .cerita :is(.face,.castrow .person):nth-child(2n){animation-delay:-3.4s;margin-top:9px}html[data-dunia=k_drama] .cerita :is(.face,.castrow .person):nth-child(3n){animation-delay:-1.6s}
+html[data-dunia=k_drama] .cerita :is(.face,.castrow .person)::before{content:"";position:absolute;z-index:2;top:-20px;left:50%;width:11px;height:34px;translate:-50%;background:linear-gradient(90deg,#c99b6a 45%,#a87a4c 45% 55%,#d8ad7d 55%);border-radius:2px}
+html[data-dunia=k_drama] .cerita .last{display:block;min-height:0;margin-top:0}html[data-dunia=k_drama] .cerita .last::before{content:none}
+html[data-dunia=k_drama] .cerita .last .wrap{position:relative;width:min(470px,calc(100% - 40px));margin:0 max(20px,calc(50% - 572px)) 0 auto;padding:34px 34px 36px;rotate:.8deg}
+html[data-dunia=k_drama] .cerita .last h2{font-size:clamp(1.5rem,2.4vw,1.95rem)}
+html[data-dunia=k_drama] .cerita .pick:not(.flat){position:relative;width:min(860px,100%);min-height:430px;margin-top:40px;border:13px solid var(--padat);box-shadow:var(--teduh);background-origin:border-box;overflow:visible;rotate:.6deg}
+html[data-dunia=k_drama] .cerita .pick:not(.flat)::before{inset:auto;top:-27px;left:50%}
+html[data-dunia=k_drama] .cerita .pick:not(.flat)>:is(p,span){margin:0 0 -26px -22px;background:var(--padat);box-shadow:var(--teduh);rotate:-1.2deg}
+html[data-dunia=k_drama] .cerita .bento button{padding:10px 10px 14px;background:var(--padat);box-shadow:var(--teduh)}
+.cerita::after{margin-top:-40px!important}
+
+/* ----- C-drama: gulungan gantung, batang kayu di atas dan bawah ----- */
+html[data-dunia=c_drama] .cerita :is(.poster,.person,.face,.mading li){margin-top:20px}
+html[data-dunia=c_drama] .cerita :is(.poster,.person,.face,.mading li)::before{content:"";position:absolute;z-index:2;left:-8px;right:-8px;top:-30px;bottom:-5px;pointer-events:none;background:linear-gradient(#34393b,#0c0e0f 45%,#23282a) 0 24px/100% 9px no-repeat,linear-gradient(#34393b,#0c0e0f 45%,#23282a) 0 100%/100% 10px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 24' preserveAspectRatio='none'%3E%3Cpath d='M26 24L50 2L74 24' fill='none' stroke='%2316191a' stroke-width='1.4' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") 50% 0/100% 25px no-repeat}
+html[data-dunia=c_drama] .cerita :is(.poster,.person,.face){padding-bottom:22px}
+html[data-dunia=c_drama] .cerita .mading{gap:44px 30px}html[data-dunia=c_drama] .cerita .posters{gap:46px 36px}
+html[data-dunia=c_drama] .cerita .face{animation:ayun 7s ease-in-out infinite alternate;transform-origin:50% -28px}html[data-dunia=c_drama] .cerita .face:nth-child(2n){animation-delay:-3.6s}
+html[data-dunia=c_drama] .cerita .faces{padding-top:20px;gap:30px}html[data-dunia=c_drama] .cerita .face img{-webkit-box-reflect:unset}
+html[data-dunia=c_drama] .cerita .face span{order:0;padding:10px 2px 6px}
+html[data-dunia=c_drama] .cerita .benda-kecil{filter:grayscale(1)}html[data-dunia=c_drama][data-theme=dark] .cerita .benda-kecil{filter:grayscale(1) brightness(.7)}
+
+/* ----- Donghua: jimat berbingkai merah dengan stempel, melayang pelan ----- */
+html[data-dunia=donghua] .cerita :is(.poster,.person,.mading button){outline:1.5px solid var(--segel);outline-offset:-6px;padding:14px 14px 18px}
+html[data-dunia=donghua] .cerita .mading button{padding:22px 22px 24px}
+html[data-dunia=donghua] .cerita :is(.poster,.person,.mading li)::after{content:"仙";position:absolute;z-index:2;right:-7px;top:-9px;width:32px;height:32px;display:grid;place-items:center;background:var(--segel);color:#fff;font:400 21px/1 "Kuas Cina",serif;box-shadow:inset 0 0 0 2px var(--segel),inset 0 0 0 3px rgba(255,255,255,.75);rotate:4deg}
+html[data-dunia=donghua] .cerita :is(.poster,.person):nth-child(-n+12){animation:apung 5.5s ease-in-out infinite alternate}
+html[data-dunia=donghua] .cerita :is(.poster,.person):nth-child(2n){animation-delay:-2.7s}html[data-dunia=donghua] .cerita :is(.poster,.person):nth-child(3n){animation-delay:-4.1s}
+.cerita :is(.poster,.person,.face):is(:hover,:focus-within){animation-play-state:paused!important}
+@keyframes apung{from{transform:translateY(4px)}to{transform:translateY(-6px)}}
+html[data-dunia=donghua] .cerita .last .wrap{background:linear-gradient(165deg,rgba(24,27,50,.8),rgba(13,15,30,.66))!important}
+html:is([data-dunia=c_drama],[data-dunia=donghua]) .cerita .last{margin-top:0;background:none}
+html:is([data-dunia=c_drama],[data-dunia=donghua]) .cerita .last::before,html:is([data-dunia=c_drama],[data-dunia=donghua]) .cerita .last .bg{display:none}
+html[data-dunia=c_drama] .cerita .last .wrap{background:linear-gradient(165deg,rgba(24,28,30,.82),rgba(12,14,15,.66))!important}
+
+@media (prefers-reduced-motion:reduce){.cerita :is(.face,.person,.poster,.gantung){animation:none!important}}
+@media (max-width:900px){
+  html:not([data-dunia=anime]) .cerita>.adegan.adegan{padding-top:80px;padding-bottom:170px}
+  html:is([data-dunia=c_drama],[data-dunia=donghua]) .cerita>.adegan.adegan{padding-top:30px}
+  .cerita .posters{gap:34px 18px}.mading{grid-template-columns:1fr 1fr;gap:22px 14px}.mading button{padding:16px 13px}
+  .cerita .hours>.hour{padding:16px 18px}
+  html[data-dunia=k_drama] .cerita #latest{gap:26px 18px;justify-content:center}
+  html:not([data-dunia=anime]) .cerita .faces{overflow-x:auto;padding-block:34px 34px}html[data-dunia=k_drama] .cerita :is(.faces,.castrow .people)::before{display:none}
+  html[data-dunia=k_drama] .cerita .last .wrap{margin-inline:auto;padding:26px 22px 28px}
+  html[data-dunia=k_drama] .cerita .pick:not(.flat){min-height:340px}
+}
