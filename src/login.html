@@ -9,16 +9,17 @@
   <meta name="theme-color" content="#14232b" />
   <style>@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
   <script src="assets/theme.js"></script>
-  <link rel="preconnect" href="https://api.tvmaze.com" crossorigin />
-  <link rel="preconnect" href="https://static.tvmaze.com" />
-  <link rel="preconnect" href="https://graphql.anilist.co" crossorigin />
-  <link rel="preconnect" href="https://s4.anilist.co" />
   <link rel="preload" href="assets/fonts/fira-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="assets/fonts/fira-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="assets/fonts.css" />
   <link rel="stylesheet" href="assets/theme.css" />
   <link rel="stylesheet" href="assets/polish.css" />
   <link rel="stylesheet" href="assets/dark.css" />
+  <link rel="stylesheet" href="assets/dunia.css" />
+  <link rel="stylesheet" href="assets/kdrama.css" />
+  <link rel="stylesheet" href="assets/cermin.css" />
+  <link rel="stylesheet" href="assets/donghua.css" />
+  <link rel="stylesheet" href="assets/poster.css" />
 </head>
 <body>
   <a href="#konten" class="skip">Langsung ke isi</a>
@@ -41,13 +42,15 @@
     </nav>
   </header>
   <main id="konten" tabindex="-1" class="auth">
-    <section class="page-hero">
-      <div class="bg" id="hero-bg" data-page="login" aria-hidden="true"></div><p class="credit"></p>
-      <div class="wrap"><p class="asli" lang="ja">おかえり。</p><p class="sub">Selamat datang lagi.</p><p>Rak dan progres terakhirmu masih di sini.</p></div>
+    <section class="pembuka" data-page="login">
+      <div class="wrap">
+        <h1>Selamat datang lagi.</h1>
+        <p class="ket">Rak dan progres terakhirmu masih di sini.</p>
+      </div>
     </section>
     <div class="auth-side">
       <form id="form-login" novalidate>
-        <h1>Masuk</h1>
+        <h2>Masuk</h2>
         <p class="form-note" role="alert"></p>
         <div><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="username" aria-describedby="e-email"><span class="err" id="e-email" data-for="email"></span></div>
         <div><label for="password">Password</label>
@@ -61,7 +64,8 @@
   </main>
   <script src="assets/config.js"></script>
   <script src="assets/common.js"></script>
-  <script src="assets/slides.js"></script>
+  <script src="assets/ink.js"></script>
+  <script src="assets/poster.js"></script>
   <script src="assets/auth.js"></script>
   <script>
     // Sudah masuk: langsung ke halamannya. Kecuali ada pesan, misalnya pengunjung ditolak dari halaman Admin

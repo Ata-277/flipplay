@@ -233,4 +233,26 @@ class CreatorStudioTest extends TestCase
                 ->assertUnprocessable()->assertJsonValidationErrors('type');
         }
     }
+
+    public function test_tipe_harus_cocok_dengan_negara_studio(): void
+    {
+        $this->actingAs(User::factory()->creator()->create(), 'api');
+        $url = '/api/creator-studio/media';
+        $cocok = ['Jepang' => ['anime'], 'Korea Selatan' => ['k_drama'], 'Tiongkok' => ['donghua', 'c_drama'], 'Amerika' => Media::TYPES];
+
+        foreach ($cocok as $country => $allowed) {
+            $studio = Studio::factory()->create(['country' => $country])->id;
+            foreach (Media::TYPES as $type) {
+                $res = $this->postJson($url, $this->media(['title' => "$country $type", 'type' => $type, 'studio_id' => $studio]));
+                in_array($type, $allowed) ? $res->assertCreated() : $res->assertJsonValidationErrors('studio_id');
+            }
+        }
+
+        // PATCH sebagian: yang tidak dikirim diambil dari data lama
+        $jepang = Studio::factory()->create(['country' => 'Jepang'])->id;
+        $id = $this->postJson($url, $this->media(['studio_id' => $jepang]))->json('data.id');
+        $this->patchJson("$url/$id", ['type' => 'donghua'])->assertJsonValidationErrors('studio_id');
+        $this->patchJson("$url/$id", ['rating' => 8])->assertOk();
+        $this->patchJson("$url/$id", ['type' => 'donghua', 'studio_id' => null])->assertOk();
+    }
 }

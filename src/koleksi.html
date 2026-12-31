@@ -20,12 +20,6 @@
   <link rel="stylesheet" href="assets/panel.css" />
   <style>
     /* Sudah masuk: kepala halaman dipendekkan supaya raknya langsung kelihatan */
-    .page-hero.compact{min-height:0;padding:100px 0 48px}
-    .page-hero.compact .wrap>p:not(.asli,.sub,.tally){display:none}
-    .page-hero .tally{margin-top:10px;font-weight:600}
-    .who{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:16px}
-    .who .btn{border-color:#eef0ed;color:#eef0ed}
-    .who .btn:hover{background:#eef0ed;color:#14232b}
     .shelf{list-style:none;border-top:1.5px solid var(--ink)}
     .shelf li{display:grid;grid-template-columns:80px 1fr auto;gap:4px 24px;align-items:center;padding:18px 0;border-bottom:1px solid var(--line)}
     .shelf .cover{width:80px;grid-row:1/3}
@@ -66,6 +60,7 @@
   <link rel="stylesheet" href="assets/cermin.css" />
   <link rel="stylesheet" href="assets/donghua.css" />
   <link rel="stylesheet" href="assets/cerita.css" />
+  <link rel="stylesheet" href="assets/poster.css" />
 </head>
 <body>
   <a href="#konten" class="skip">Langsung ke isi</a>
@@ -88,9 +83,12 @@
     </nav>
   </header>
   <main id="konten" tabindex="-1">
-    <section class="page-hero">
-      <div class="bg" id="hero-bg" data-page="koleksi" aria-hidden="true"></div><p class="credit"></p>
-      <div class="wrap"><p class="asli" lang="ko">오늘은 여기까지.</p><h1 class="sub">Hari ini sampai sini dulu.</h1><p>Catat episode terakhir yang kamu tonton, besok tinggal lanjut.</p><p class="tally" id="stat"></p><div class="who" role="group" aria-label="Akun" id="who"></div></div>
+    <section class="pembuka" data-page="koleksi">
+      <div class="wrap">
+        <h1>Hari ini sampai sini dulu.</h1>
+        <p class="tally" id="stat"></p>
+        <div class="who" role="group" aria-label="Akun" id="who"></div>
+      </div>
     </section>
     <div class="wrap"><div class="offline hidden" id="offline" role="alert">
       <h2 style="margin-bottom:8px">Koleksi gagal dimuat</h2>
@@ -133,17 +131,16 @@
   <script src="assets/config.js"></script>
   <script src="assets/common.js"></script>
   <script src="assets/ink.js"></script>
-  <script src="assets/slides.js"></script>
   <script src="assets/katalog.js"></script>
   <script src="assets/kdrama.js"></script>
   <script src="assets/donghua.js"></script>
   <script src="assets/cermin.js"></script>
+  <script src="assets/poster.js"></script>
   <script src="assets/cerita.js"></script>
   <script src="assets/auth.js"></script>
   <script src="assets/panel.js"></script>
   <script>
     const statusLabel = { plan: "Belum mulai", watching: "Lagi ditonton", completed: "Tamat" };
-    if (auth.token) document.querySelector(".page-hero").classList.add("compact");
     $("search").placeholder = `Contoh: ${{ anime: "Frieren", donghua: "Link Click", c_drama: "Meteor Garden", k_drama: "Queen of Tears" }[world]}`;
     let me = null, userId = null, shelf = [], shelfIds = new Set(), libPage = 1, libReq = 0;
 
@@ -321,6 +318,7 @@
       let m;
       try { ({ data: m } = await getData(`/media/${id}`)); }
       catch (err) { $("dm-title").textContent = "Gagal"; body.innerHTML = `<p>${esc(err.message)}</p>`; return; }
+      if (m.type !== world) return location.replace(`koleksi.html?dunia=${m.type}#judul-${m.id}`); // tautan ke judul dunia lain: buka di dunianya
       $("dm-title").textContent = m.title;
       body.innerHTML = `<div class="detail">${coverEl(m)}<div>
         <dl class="kv">

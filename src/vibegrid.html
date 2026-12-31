@@ -34,6 +34,7 @@
   <link rel="stylesheet" href="assets/cermin.css" />
   <link rel="stylesheet" href="assets/donghua.css" />
   <link rel="stylesheet" href="assets/cerita.css" />
+  <link rel="stylesheet" href="assets/poster.css" />
 </head>
 <body>
   <a href="#konten" class="skip">Langsung ke isi</a>
@@ -57,16 +58,18 @@
   </header>
 
   <main id="konten" tabindex="-1">
-    <section class="page-hero">
-      <div class="bg" id="hero-bg" data-page="vibegrid" aria-hidden="true"></div><p class="credit"></p>
-      <div class="wrap"><p class="asli" lang="ja">あれ、なんてタイトルだっけ？</p><h1 class="sub">Judulnya apa ya, lupa.</h1><p>Ketik judul <span class="dn"></span> yang kamu ingat, atau pilih suasananya aja.</p></div>
+    <section class="pembuka" data-page="vibegrid">
+      <div class="wrap">
+        <h1>Judulnya apa ya, lupa.</h1>
+        <div class="cta"><a class="btn" href="#search-input">Cari judul</a></div>
+      </div>
     </section>
 
     <section class="wrap controls" aria-label="Pencarian">
       <div class="seek"><div><label for="search-input">Cari judul<kbd aria-hidden="true">/</kbd></label><input id="search-input" type="search" placeholder="Judul Inggris atau aslinya" autocomplete="off" /></div>
         <div class="sort"><label for="sort">Urutkan</label><select id="sort"><option value="popular">Paling populer</option><option value="trending">Lagi rame</option><option value="score">Skor tertinggi</option></select></div>
         <button type="button" class="btn aura-btn" data-aura="gacha" aria-pressed="false">Pilihin satu</button></div>
-      <div class="pickrow"><span id="l-aura">Suasana</span><div class="filters" role="group" aria-labelledby="l-aura">
+      <div class="pickrow raksasa"><span id="l-aura">Suasananya yang gimana?</span><div class="filters" role="group" aria-labelledby="l-aura">
         <button type="button" class="btn aura-btn" data-aura="all" aria-pressed="true">Semua</button><button type="button" class="btn aura-btn" data-aura="romance" aria-pressed="false">Cinta-cintaan</button><button type="button" class="btn aura-btn" data-aura="comedy" aria-pressed="false">Ngakak</button><button type="button" class="btn aura-btn" data-aura="thriller" aria-pressed="false">Deg-degan</button><button type="button" class="btn aura-btn" data-aura="fantasy" aria-pressed="false">Dunia lain</button><button type="button" class="btn aura-btn" data-aura="binge" aria-pressed="false">Maraton, 24+ episode</button>
       </div></div>
 
@@ -90,11 +93,11 @@
   <script src="assets/config.js"></script>
   <script src="assets/common.js"></script>
   <script src="assets/ink.js"></script>
-  <script src="assets/slides.js"></script>
   <script src="assets/katalog.js"></script>
   <script src="assets/kdrama.js"></script>
   <script src="assets/donghua.js"></script>
   <script src="assets/cermin.js"></script>
+  <script src="assets/poster.js"></script>
   <script src="assets/cerita.js"></script>
   <script src="assets/auth.js"></script>
   <script src="./vibegrid.js"></script>

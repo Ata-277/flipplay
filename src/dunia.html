@@ -50,6 +50,7 @@
   <link rel="stylesheet" href="assets/cermin.css" />
   <link rel="stylesheet" href="assets/donghua.css" />
   <link rel="stylesheet" href="assets/cerita.css" />
+  <link rel="stylesheet" href="assets/poster.css" />
 </head>
 <body>
   <a href="#konten" class="skip">Langsung ke isi</a>
@@ -73,9 +74,11 @@
   </header>
 
   <main id="konten" tabindex="-1">
-    <section class="page-hero">
-      <div class="bg" id="hero-bg" data-page="dunia" aria-hidden="true"></div><p class="credit"></p>
-      <div class="wrap"><p class="asli" lang="ko">어, 저 배우 누구지?</p><h1 class="sub">Eh, itu siapa yang main?</h1><p data-for="drama">Ketik judul <span class="dn"></span>-nya, nanti kelihatan siapa aja yang main.</p><p data-for="ani">Karakter <span class="dn"></span> yang paling disukai, dan siapa yang ulang tahun hari ini.</p></div>
+    <section class="pembuka" data-page="dunia">
+      <div class="wrap">
+        <h1>Eh, itu siapa yang main?</h1>
+        <div class="cta"><a class="btn" href="#cast" data-for="drama">Lihat pemainnya</a><a class="btn" href="#chars" data-for="ani">Lihat karakternya</a></div>
+      </div>
     </section>
 
     <section class="wrap sec" aria-labelledby="h-cast" data-for="drama">
@@ -116,10 +119,10 @@
   <script src="assets/config.js"></script>
   <script src="assets/common.js"></script>
   <script src="assets/ink.js"></script>
-  <script src="assets/slides.js"></script>
   <script src="assets/kdrama.js"></script>
   <script src="assets/donghua.js"></script>
   <script src="assets/cermin.js"></script>
+  <script src="assets/poster.js"></script>
   <script src="assets/cerita.js"></script>
   <script src="assets/auth.js"></script>
   <script>

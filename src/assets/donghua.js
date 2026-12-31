@@ -1,4 +1,4 @@
-// Dunia donghua: isi lukisan untuk cermin.js, katalog di halaman Cari, dan folder tema di Koleksi. Dimuat sebelum cermin.js.
+// Dunia donghua: katalog di halaman Cari dan folder tema di Koleksi.
 // berkas: [nama, aksara, kalimat, unsur, folder, letak tokohnya dari kiri (0 sampai 1)]
 const DUNIA_DONGHUA = {
   langit: ["Langit Sembilan Lapis", "九重天", "Ini baru lapis pertama. Masih delapan lagi.", "Naga Sekte", "sekte", 0.8],
@@ -30,26 +30,13 @@ const DUNIA_DONGHUA = {
   rubah: ["Rubah Ekor Sembilan", "九尾狐", "Ekornya sembilan, janjinya jangan dipercaya.", "Monster", "monster", 0.6],
   phoenix: ["Phoenix", "凤凰", "Mati, hidup lagi, sekalian ganti bulu.", "Api Monster", "monster", 0.6],
 };
-const ISI_DONGHUA = (() => {
-  const g = (berkas, kelompok = "", nama, aksara, kalimat) => { const d = DUNIA_DONGHUA[berkas]; return [berkas, nama ?? d[0], aksara ?? d[1], kelompok, kalimat ?? d[2], d[5]]; };
-  return {
-    beranda: { judul: "Udah naik ke langit berapa?", gambar: ["langit", "gerbang", "kawah", "hutan", "kotalaut", "puncak", "tulang"].map((x) => g(x)) },
-    dunia: { judul: "Jagoanmu yang mana?", gambar: ["alkemis", "pedang", "jiwa", "penjinak", "zirah"].map((x) => g(x)) },
-    galeri: { judul: "Hari ini tayang jam berapa?", gambar: [...["roh", "arena", "senja", "bulan"].map((x) => g(x, "Waktu")), ...["hujanpedang", "badai", "salju", "abu"].map((x) => g(x, "Cuaca"))], mulai: () => { const j = new Date().getHours(); return j < 5 ? 3 : j < 11 ? 0 : j < 15 ? 1 : j < 18 ? 2 : 3; } },
-    jurnal: { judul: "Habis ini masuk alam mana?", gambar: ["dewa", "iblis", "purba", "hampa"].map((x) => g(x)) },
-    vibegrid: { judul: "Lagi nyari apa?", gambar: [g("kawah", "", "Api", "火", "Yang bakar-bakaran, dari pil sampai gunung."), g("badai", "", "Petir", "雷", "Yang disambar biasanya tokoh utamanya."), g("hujanpedang", "", "Pedang", "剑", "Dipakai tarung, dipakai juga buat terbang."), g("langit", "", "Naga", "龙", "Yang hidup, yang tinggal tulang, dan yang ditunggangi."), g("rubah", "", "Monster", "妖", "Yang lucu juga masuk sini, hati-hati."), g("sekte", "", "Sekte", "宗", "Tempat latihan, tempat ribut.")] },
-    koleksi: { judul: "Hari ini sampai sini dulu.", gambar: [g("sekte", "", "Sekte & Istana", "宫", "Semua tempat megah, termasuk yang melayang."), g("tarung", "", "Pertarungan & Skill", "战", "Pedang, api, dan petir tribulasi."), g("phoenix", "", "Monster & Roh", "妖", "Naga, phoenix, rubah, dan satu yang tinggal tulang.")] },
-  };
-})();
-
 // ---------- Katalog di Cari, folder tema di Koleksi (katalog.js) ----------
-if (world === "donghua" && document.querySelector("#hero-bg:not(.auth *)")) {
-  const { page: halaman } = document.getElementById("hero-bg").dataset;
-  if (halaman === "dunia") document.querySelector(".page-hero").after(document.getElementById("h-chars").closest("section")); // karakternya dulu, ulang tahun menyusul
+if (world === "donghua" && document.querySelector(".pembuka")) {
+  const { page: halaman } = document.querySelector(".pembuka").dataset;
+  if (halaman === "dunia") document.querySelector(".pembuka").after(document.getElementById("h-chars").closest("section")); // karakternya dulu, ulang tahun menyusul
   if (typeof pasangKatalog === "function") pasangKatalog({
     halaman, benda: DUNIA_DONGHUA, map: "donghua", lang: "zh", judul: "Isi dunia donghua", ket: "Isi dunia donghua, sudah dikelompokkan.", contoh: "naga",
     unsur: ["Api", "Petir", "Pedang", "Naga", "Monster", "Sekte"].map((u) => [u, u]),
     folder: [["sekte", "Sekte & Istana", "Semua tempat megah, termasuk yang melayang."], ["skill", "Pertarungan & Skill", "Pedang, api, dan petir tribulasi."], ["monster", "Monster & Roh", "Naga, phoenix, rubah, dan satu yang tinggal tulang."]],
-    buka: (b) => { const [nama, aksara, kalimat, , , letak] = DUNIA_DONGHUA[b]; keCermin([b, nama, aksara, "", kalimat, letak]); },
   });
 }

@@ -16,6 +16,13 @@ class Media extends Model
 
     public const TYPES = ['anime', 'donghua', 'c_drama', 'k_drama'];
 
+    // Tipe yang boleh dipakai studio dari tiap negara. Kuncinya dicari di dalam nama negara, jadi "Korea Selatan" juga kena
+    public const COUNTRY_TYPES = [
+        'jepang' => ['anime'], 'japan' => ['anime'],
+        'korea' => ['k_drama'],
+        'tiongkok' => ['donghua', 'c_drama'], 'china' => ['donghua', 'c_drama'], 'cina' => ['donghua', 'c_drama'],
+    ];
+
     public const AURAS = ['energy', 'melancholy', 'binge', 'isekai'];
 
     protected $table = 'media';

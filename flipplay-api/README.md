@@ -34,7 +34,8 @@ modul 1 demo/
     ├── assets/dunia.css          Gaya dunia Anime
     ├── assets/kdrama.css, .js    Buku cerita cat air dunia K-drama, gambarnya di assets/kdrama/
     ├── assets/katalog.js         Katalog di Cari dan folder tema di Koleksi (donghua, K-drama)
-    ├── assets/cermin.css, .js    Lukisan dan pantulannya, untuk C-drama dan donghua
+    ├── assets/cermin.css, .js    Pantulan air di bawah pembuka, untuk C-drama dan donghua
+    ├── assets/poster.css, .js    Pembuka semua halaman: warna, judul raksasa, dan tokohnya, gambarnya di assets/poster/
     ├── assets/cerita.css, .js    Lukisan di belakang isi halaman K-drama, C-drama, dan donghua
     ├── assets/donghua.css, .js   Warna, isi, dan katalog donghua, gambarnya di assets/donghua/
     ├── index.html                Halaman pilih dunia dan judul terbaru dari API

@@ -3,8 +3,11 @@
 namespace App\Http\Requests;
 
 use App\Models\Media;
+use App\Models\Studio;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 class StoreMediaRequest extends FormRequest
 {
@@ -32,6 +35,25 @@ class StoreMediaRequest extends FormRequest
             'cover' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'studio_id' => ['nullable', 'integer', 'exists:studios,id'],
         ];
+    }
+
+    // Studio Jepang hanya untuk anime, Korea untuk K-drama, Tiongkok untuk donghua dan C-drama, supaya isi tiap dunia tidak tercampur
+    // shortcut: negara lain dibiarkan lolos, tambahkan di Media::COUNTRY_TYPES kalau perlu
+    public function after(): array
+    {
+        return [function (Validator $validator) {
+            if ($validator->errors()->hasAny(['type', 'studio_id']) || ! $this->hasAny(['type', 'studio_id'])) {
+                return;
+            }
+            $type = $this->input('type', $this->route('media')?->type);
+            $studio = Studio::find($this->input('studio_id', $this->route('media')?->studio_id));
+            $allowed = collect(Media::COUNTRY_TYPES)->first(fn ($types, $country) => Str::contains($studio?->country ?? '', $country, ignoreCase: true));
+            if ($allowed && ! in_array($type, $allowed, true)) {
+                $names = ['anime' => 'Anime', 'donghua' => 'Donghua', 'c_drama' => 'C-drama', 'k_drama' => 'K-drama'];
+                $label = implode(' atau ', array_map(fn ($t) => $names[$t], $allowed));
+                $validator->errors()->add('studio_id', "{$studio->name} dari {$studio->country}, jadi tipenya harus {$label}. Ganti studio atau tipenya.");
+            }
+        }];
     }
 
     public function messages(): array

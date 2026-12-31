@@ -53,6 +53,7 @@
   <link rel="stylesheet" href="assets/cermin.css" />
   <link rel="stylesheet" href="assets/donghua.css" />
   <link rel="stylesheet" href="assets/cerita.css" />
+  <link rel="stylesheet" href="assets/poster.css" />
 </head>
 <body>
   <a href="#konten" class="skip">Langsung ke isi</a>
@@ -76,14 +77,16 @@
   </header>
 
   <main id="konten" tabindex="-1">
-    <section class="page-hero">
-      <div class="bg" id="hero-bg" data-page="galeri" aria-hidden="true"></div><p class="credit"></p>
-      <div class="wrap"><p class="asli" lang="zh">今晚几点播？</p><h1 class="sub">Malam ini tayang jam berapa?</h1><p>Pilih harinya, nanti kelihatan <span class="dn"></span> yang tayang.</p></div>
+    <section class="pembuka" data-page="galeri">
+      <div class="wrap">
+        <h1>Hari ini tayang jam berapa?</h1>
+        <div class="cta"><a class="btn" href="#h-week">Lihat jadwalnya</a></div>
+      </div>
     </section>
 
     <section class="wrap sec" aria-labelledby="h-week">
       <div class="sec-head"><h2 id="h-week">Seminggu ke depan</h2><p id="tz"></p></div>
-      <div class="filters" role="group" aria-label="Pilih hari" id="days"></div>
+      <div class="filters raksasa" role="group" aria-label="Pilih hari" id="days"></div>
       <details class="past hidden" id="past"><summary id="past-info"></summary><ol class="hours" id="past-list"></ol></details>
       <p class="now hidden" id="now">Sekarang <time id="now-time"></time></p>
       <ol class="hours" id="slots"></ol>
@@ -106,10 +109,10 @@
   <script src="assets/config.js"></script>
   <script src="assets/common.js"></script>
   <script src="assets/ink.js"></script>
-  <script src="assets/slides.js"></script>
   <script src="assets/kdrama.js"></script>
   <script src="assets/donghua.js"></script>
   <script src="assets/cermin.js"></script>
+  <script src="assets/poster.js"></script>
   <script src="assets/cerita.js"></script>
   <script src="assets/auth.js"></script>
   <script>

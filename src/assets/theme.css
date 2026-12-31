@@ -69,8 +69,6 @@ header.site nav{display:flex;align-items:center;justify-content:space-between;pa
 html[data-dunia$=_drama] [data-for=ani],html:not([data-dunia$=_drama]) [data-for=drama]{display:none!important}
 #menu-btn{display:none;background:none;border:1.5px solid var(--ink);padding:9px 14px;font-weight:600;cursor:pointer}
 
-/* Kepala halaman: satu adegan, teksnya di posisi sub */
-.page-hero{position:relative;display:flex;align-items:flex-end;min-height:min(64vh,580px);padding:120px 0 52px;background:#14232b;color:#eef0ed;overflow:hidden;text-align:center}
 .bg{position:absolute;inset:0;overflow:hidden}
 .slide{position:absolute;inset:0;background:center 28%/cover;opacity:0;transition:opacity .7s ease-in-out}
 .slide.on{opacity:1}
@@ -80,10 +78,6 @@ html[data-dunia$=_drama] [data-for=ani],html:not([data-dunia$=_drama]) [data-for
   .geser .slide:not(:first-child).on{transform:none}
   .geser .slide.on.out{transform:translateX(-100%)}
 }
-.page-hero::after{content:"";position:absolute;inset:35% 0 0;background:linear-gradient(0deg,rgba(11,18,22,.88),rgba(11,18,22,.45) 50%,rgba(11,18,22,0))}
-.page-hero .wrap{position:relative;z-index:1;width:100%}
-.page-hero .sub{font-size:clamp(2rem,4.4vw,3.7rem);line-height:1.15}
-.page-hero .wrap>p:not(.asli,.sub){max-width:54ch;margin:10px auto 0;font-size:18px;text-wrap:balance}
 .credit{position:absolute;right:16px;top:82px;z-index:1;padding:2px 8px;font-size:14px;color:#eef0ed;background:rgba(11,18,22,.6)}
 .credit:empty{display:none}
 /* Penunjuk slide: satu ruas per adegan, sama seperti batang episode di rak */
@@ -142,7 +136,7 @@ footer :is(p a,ul a:hover){text-decoration:underline}
   .menu.open{display:flex}
   .ganti div{position:static;margin-top:6px;min-width:200px}
 }
-@media (max-width:520px){.wrap{padding-left:20px;padding-right:20px}.page-hero{min-height:56vh}}
+@media (max-width:520px){.wrap{padding-left:20px;padding-right:20px}}
 
 /* Layar sentuh: sasaran jari minimal 44px */
 @media (pointer:coarse){
@@ -154,8 +148,6 @@ footer :is(p a,ul a:hover){text-decoration:underline}
 
 /* Halaman login dan register */
 .auth{display:grid;grid-template-columns:1.25fr 1fr;min-height:100vh;min-height:100dvh}
-.auth .page-hero{min-height:0;padding-bottom:58px}
-.auth .page-hero .sub{font-size:clamp(1.8rem,3.2vw,2.9rem)}
 .auth-side{display:grid;place-items:center;padding:110px 28px 60px}
 .auth-side form{display:grid;gap:18px;width:100%;max-width:420px}
 .auth-side h1{font-size:2.2rem}
@@ -175,6 +167,5 @@ footer :is(p a,ul a:hover){text-decoration:underline}
 .pass .peek:hover{background:var(--ink);color:var(--paper)}
 @media (max-width:900px){
   .auth{grid-template-columns:1fr;grid-template-rows:auto 1fr}
-  .auth .page-hero{min-height:38vh;padding:90px 0 48px}
   .auth-side{padding:32px 24px 60px;place-items:start center}
 }

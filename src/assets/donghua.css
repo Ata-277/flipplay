@@ -2,19 +2,14 @@
 @font-face{font-family:"Philosopher";font-weight:700;font-display:swap;src:url(fonts/philosopher.woff2) format("woff2")}
 html[data-dunia=donghua]{--judul:"Philosopher",Georgia,serif;--segel:#b8301f;--ink:#14162a;--ink-2:#2c3050;--paper:#edf0f6;--fog:#d6dcea;--frost:#5c6684;--muted:#454c66;--line:rgba(20,22,42,.24)}
 html[data-dunia=donghua][data-theme=dark]{--ink:#eceefa;--ink-2:#c2c8e0;--paper:#0d0f1e;--bar:#0d0f1e;--fog:#282d48;--field:#171a2e;--muted:#a8b0cc;--line:rgba(236,238,250,.2);--kaca:linear-gradient(165deg,rgba(24,27,50,.76),rgba(13,15,30,.6) 55%,rgba(24,27,50,.7));--isian:rgba(13,15,30,.5)}
-html[data-dunia=donghua][data-theme=dark] :is(.scene,.page-hero){--ink:#eceefa;--ink-2:#c2c8e0;--paper:#0d0f1e}
-html[data-dunia=donghua] :is(h1,h2,h3,.airing time,.hour time,.now time,.shelf .count b,.ask input,.ask label,.face b,.cover[data-title]::after,:is(.scene,.page-hero,.pick) .sub){font-weight:700;letter-spacing:-.01em}
+html[data-dunia=donghua] :is(h1,h2,h3,.airing time,.hour time,.now time,.shelf .count b,.ask input,.ask label,.face b,.cover[data-title]::after,.pick .sub){font-weight:700;letter-spacing:-.01em}
 html[data-dunia=donghua] header.site{--paper:#0d0f1e;background:linear-gradient(180deg,rgba(13,15,30,.8),rgba(13,15,30,.62))}
 html[data-dunia=donghua] :is(footer,.toast,.offline,.last,.pick.flat){background-color:#0d0f1e}
 html[data-dunia=donghua] :is(.ganti div,.cover[data-title]:not(.has-art)){background-color:#171a2e}
 
-/* Merah stempel: papan aksara, pilihan yang aktif, dan tombol utama */
-html[data-dunia=donghua] .tulis span{padding:.2em .22em;color:#fff;background:var(--segel);-webkit-backdrop-filter:none;backdrop-filter:none;border:0;box-shadow:inset 0 0 0 5px var(--segel),inset 0 0 0 7px rgba(255,255,255,.8),0 18px 40px -18px rgba(8,8,24,.7)}
-html[data-dunia=donghua] .pilihan [data-ke][aria-pressed=true]{border-color:var(--segel)}
-html[data-dunia=donghua][data-theme=dark] .pilihan [data-ke][aria-pressed=true]{border-color:#e4604d}
-.tulis span:empty{display:none}
-html[data-dunia=donghua] main .page-hero .who .btn.btn.btn,html[data-dunia=donghua] .btn.play{background:var(--segel);border-color:var(--segel);color:#fff}
-html[data-dunia=donghua] main .page-hero .who .btn.btn.btn:hover,html[data-dunia=donghua] .btn.play:hover{background:#96230f;border-color:#96230f}
+/* Merah stempel: tombol utama */
+html[data-dunia=donghua] .btn.play{background:var(--segel);border-color:var(--segel);color:#fff}
+html[data-dunia=donghua] .btn.play:hover{background:#96230f;border-color:#96230f}
 
 /* Foto tetap berwarna */
 html[data-dunia=donghua] .last .bg{filter:none}

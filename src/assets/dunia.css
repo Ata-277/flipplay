@@ -9,31 +9,12 @@ html[data-dunia=anime]{--display:"Anton",Impact,sans-serif;--serif:"Spectral",Ge
 html[data-dunia=anime][data-theme=dark]{--wash:#0d171c;--manga:grayscale(1) contrast(1.1) brightness(.72)}
 html[data-dunia=anime] body{font-family:var(--serif);font-size:18px;line-height:1.6}
 html[data-dunia=anime] :is(h1,h2,h3,h4){font-family:var(--display);font-weight:400;line-height:1.08;letter-spacing:.01em;text-transform:uppercase}
-html[data-dunia=anime] :is(.btn,.menu a,.menu .auth-link,#menu-btn,.ganti summary,.slides,.hour time,.days,.pickrow>span,label){font-family:var(--display);font-weight:400;letter-spacing:.08em;text-transform:uppercase}
 html[data-dunia=anime] :is(.btn,.menu a,.menu .auth-link,#menu-btn,.ganti summary){font-size:14px}
 html[data-dunia=anime] .btn{padding:12px 20px}
 html[data-dunia=anime] .filters .btn{padding:10px 16px}
 html[data-dunia=anime] .hour time.none{font-size:17px;letter-spacing:.03em}
 
 /* Kepala halaman */
-html[data-dunia=anime] .page-hero{--ink:#14232b;min-height:440px;align-items:flex-end;padding:120px 0 60px;background:var(--wash);color:var(--ink);text-align:left}
-html[data-dunia=anime][data-theme=dark] .page-hero{--ink:#e4eaea;--muted:#9db0b7}
-html[data-dunia=anime] .page-hero.compact{min-height:330px;padding-bottom:52px}
-html[data-dunia=anime] .page-hero::after{inset:0;pointer-events:none;background:linear-gradient(90deg,var(--wash),color-mix(in srgb,var(--wash) 90%,transparent) 34%,color-mix(in srgb,var(--wash) 22%,transparent) 64%,transparent 84%)}
-html[data-dunia=anime] .page-hero .slide{background-position:center;filter:var(--manga)}
-html[data-dunia=anime] .page-hero .ink{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-html[data-dunia=anime] .page-hero .sub{color:var(--ink);font-family:var(--display);font-weight:400;font-size:clamp(2.6rem,5.4vw,4.6rem);line-height:1.04;text-align:left;max-width:15ch;min-height:2.08em;display:flex;align-items:flex-end;-webkit-text-stroke:0}
-html[data-dunia=anime] .page-hero .asli{color:var(--ink);font:400 20px/1.4 var(--jp);letter-spacing:.12em;text-align:left;-webkit-text-stroke:0;margin-bottom:12px}
-html[data-dunia=anime] .page-hero .wrap>p:not(.asli,.sub){margin:14px 0 0;max-width:46ch;text-wrap:pretty}
-html[data-dunia=anime] .page-hero .who{justify-content:flex-start}
-html[data-dunia=anime] .page-hero .who .btn{border-color:var(--ink);color:var(--ink)}
-html[data-dunia=anime] .page-hero .who .btn:hover{background:var(--ink);color:var(--wash)}
-html[data-dunia=anime] .page-hero .credit{top:auto;right:28px;bottom:22px;padding:7px 13px;background:#14232b;color:#eef0ed;font-size:16px}
-html[data-dunia=anime] .page-hero .slides{left:max(22px,calc((100% - 1200px)/2 + 22px));right:auto}
-html[data-dunia=anime] .slides .dot::before{background:color-mix(in srgb,var(--ink) 30%,transparent)}
-html[data-dunia=anime] .slides .dot:is(:hover,[aria-current])::before{background:var(--ink)}
-html[data-dunia=anime] .slides .pause::before{border-color:var(--ink)}
-html[data-dunia=anime] .slides .pause.off::before{border-color:transparent;border-left-color:var(--ink)}
 
 /* Gambar: hitam putih, berwarna saat disentuh kursor atau fokus */
 html[data-dunia=anime] :is(.poster>img,.poster .cover,.person img,.onair img,.cd-card img,.shelf .cover){filter:var(--manga);transition:filter .45s ease-out}
@@ -57,12 +38,5 @@ html[data-dunia=anime] main{--sub:#9ec3c9}
 html[data-dunia=anime] .ask :is(label,input#src){font-family:var(--display);font-weight:400;letter-spacing:.01em;text-transform:uppercase}
 html[data-dunia=anime] .shelf .count b{font-family:var(--display);font-weight:400}
 @media (max-width:900px){
-  html[data-dunia=anime] .page-hero{min-height:0;padding:230px 0 58px}
-  html[data-dunia=anime] .page-hero.compact{padding-top:210px}
-  html[data-dunia=anime] .page-hero :is(.bg,.ink){inset:69px 0 auto;height:190px}
-  html[data-dunia=anime] .page-hero::after{inset:69px 0 0;background:linear-gradient(180deg,transparent 80px,var(--wash) 190px)}
-  html[data-dunia=anime] .page-hero .sub{min-height:0}
-  html[data-dunia=anime] .page-hero .credit{top:78px;right:12px;bottom:auto;font-size:14px;padding:3px 9px}
-  html[data-dunia=anime] .page-hero .slides{left:14px}
 }
 @media (min-width:901px) and (max-width:1180px){html[data-dunia=anime] header.site .menu{gap:15px}}

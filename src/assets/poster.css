@@ -1,0 +1,92 @@
+/* ---------- Pembuka semua dunia (poster.js): satu warna tegas, judul raksasa, satu tokoh, satu tombol ----------
+   Warnanya ditentukan poster.js tiap halaman. Yang di bawah ini hanya cadangan sebelum skripnya jalan */
+html{--judul-besar:var(--judul,var(--display));--bidang-asli:#ffd21f;--tulis-asli:#17120a;--tegas-asli:#e2321f;--bidang:var(--bidang-asli);--tulis:var(--tulis-asli);--tegas:var(--tegas-asli)}
+html[data-dunia=k_drama]{--bidang-asli:#ffb0c0;--tulis-asli:#4a0f26}html[data-dunia=c_drama]{--bidang-asli:#f4f6f6;--tulis-asli:#0c0e0f}html[data-dunia=donghua]{--bidang-asli:#bf2917;--tulis-asli:#ffeac2}
+html[data-theme=dark]{--bidang:color-mix(in oklab,var(--bidang-asli) 44%,#0a0a10);--tulis:color-mix(in oklab,var(--bidang-asli) 22%,#fff);--tegas:color-mix(in oklab,var(--tegas-asli) 62%,#0a0a10)}
+html[data-dunia=c_drama][data-theme=dark]{--bidang:color-mix(in oklab,var(--bidang-asli) 62%,#0a0a10);--tulis:#0c0e0f}
+
+/* Menu ikut warna pembuka */
+html body:has(.pembuka) header.site{--ink:var(--tulis);--paper:var(--bidang);--fog:color-mix(in srgb,var(--tulis) 14%,var(--bidang));background:var(--bidang);color:var(--tulis);border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+html body:has(.pembuka) header.site :is(.ganti div,.menu.open){background:var(--bidang)}
+html[data-bidang=gelap] body header.site img,html[data-theme=dark]:not([data-dunia=c_drama]) body header.site img{content:url(logo-light.webp)}
+html[data-bidang=terang]:not([data-theme=dark]) body header.site img,html[data-dunia=c_drama] body header.site img{content:url(logo.webp)}
+
+.pembuka{position:relative;isolation:isolate;display:flex;align-items:center;min-height:clamp(560px,92svh,900px);padding:92px 0 44px;background:var(--bidang);color:var(--tulis);overflow:hidden}
+.pembuka :is(.bidang,.kuas-tinta){position:absolute;inset:0;z-index:-1;width:100%;height:100%;pointer-events:none}
+.pembuka .bidang.masuk{animation:masuk .85s cubic-bezier(.22,1,.36,1)}
+@keyframes masuk{from{clip-path:polygon(100% 0,100% 0,100% 100%,100% 100%)}to{clip-path:polygon(-20% 0,100% 0,100% 100%,0 100%)}}
+.pembuka.basah{background:none} /* warnanya sudah ada di kanvas air */
+.pembuka>.wrap{width:100%}
+.pembuka h1{color:var(--tulis);font-family:var(--judul-besar);font-size:var(--f,clamp(4rem,12vw,11rem));font-weight:700;line-height:.94;letter-spacing:-.04em;text-align:left;text-transform:none;text-wrap:nowrap}
+.pembuka h1 span{display:block;width:fit-content;font-size:calc(1em*var(--s,1));animation:naik .7s cubic-bezier(.22,1,.36,1) backwards}
+.pembuka h1 span:nth-child(2){animation-delay:.07s}.pembuka h1 span:nth-child(3){animation-delay:.14s}
+@keyframes naik{from{translate:0 .35em;clip-path:inset(0 0 100%)}to{clip-path:inset(-20%)}}
+html[data-dunia=anime] .pembuka h1{font-weight:400;letter-spacing:-.005em;line-height:1.02;text-transform:uppercase}
+html[data-dunia=c_drama] .pembuka h1{font-weight:900;letter-spacing:-.05em}html[data-dunia=c_drama] .pembuka h1 span:first-child{font-weight:400;letter-spacing:-.03em}
+.pembuka .ket{max-width:36ch;margin-top:16px;font-size:18px;line-height:1.4}
+.pembuka :is(.cta,.who){display:flex;flex-wrap:wrap;justify-content:flex-start;align-items:center;gap:10px 14px;margin-top:24px}
+html body #konten .pembuka .btn.btn{padding:15px 26px 16px;border:0;border-image:none;background:var(--tulis)!important;color:var(--bidang);font-size:19px;font-weight:600;letter-spacing:0}
+html body #konten .pembuka .btn.btn:is(:hover,:focus-visible){background:var(--tegas)!important;color:var(--bidang)}
+html[data-dunia=c_drama] body #konten .pembuka .btn.btn:is(:hover,:focus-visible){background:#3a4245!important}
+.pembuka :focus-visible{outline-color:var(--tulis)}
+.pembuka .tally:empty{display:none}
+.pembuka .tally{max-width:44ch;margin-top:16px;font-weight:600}.pembuka .who p{margin:0}
+.siapa{display:flex;flex-wrap:wrap;align-items:end;gap:6px 18px;max-width:560px;margin-top:22px}
+.siapa p{flex:1 1 100%;min-height:4.2em;font-size:17px;line-height:1.4}.siapa b{display:block;font:700 23px/1.2 var(--judul-besar)}
+.siapa button{min-height:44px;padding:0;border:0;background:none;color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:.25em;cursor:pointer}.siapa button:hover{text-decoration-thickness:3px}
+
+/* ---------- Login: formulirnya di blok warna kebalikan pembuka ---------- */
+html body .auth:has(.pembuka)::after{content:none}
+.auth .pembuka{min-height:100svh}
+.auth .pembuka~.auth-side{--ink:var(--bidang);--ink-2:var(--bidang);--paper:var(--tulis);--muted:color-mix(in srgb,var(--bidang) 82%,var(--tulis));--err:color-mix(in oklab,#ff4d3d 45%,var(--bidang));--err-bg:color-mix(in srgb,var(--err) 20%,var(--tulis));background:var(--tulis);color:var(--bidang)}
+html:is([data-bidang=gelap]:not([data-theme=dark]),[data-theme=dark]:not([data-dunia=c_drama])) .auth .pembuka~.auth-side{--err:color-mix(in oklab,#7a0c0c 60%,var(--bidang))} /* formulirnya terang: merahnya digelapkan */
+.auth .pembuka .ket{margin-top:26px}
+.auth .pembuka~.auth-side :focus-visible{outline-color:var(--bidang)}
+#konten .auth-side h2{font-family:var(--judul-besar);font-size:clamp(3.2rem,5.6vw,5.4rem);line-height:.95;letter-spacing:-.04em}
+html[data-dunia=anime] #konten .auth-side h2{letter-spacing:0}
+#konten.auth .pembuka~.auth-side :is(input:not([type=checkbox]),.peek,.form-note){border:2px solid var(--bidang);border-image:none;background-color:color-mix(in srgb,var(--bidang) 9%,var(--tulis));color:var(--bidang)}
+#konten.auth .pembuka~.auth-side [aria-invalid=true]{border-color:var(--err);background-color:var(--err-bg)}
+#konten.auth .pembuka~.auth-side input:-webkit-autofill{-webkit-text-fill-color:var(--bidang);box-shadow:inset 0 0 0 99px color-mix(in srgb,var(--bidang) 9%,var(--tulis))}
+#konten.auth .pembuka~.auth-side .form-note.bad{border-color:var(--err);color:var(--err)}
+#konten.auth .pembuka~.auth-side .peek:hover{background:var(--bidang);color:var(--tulis)}
+#konten.auth .pembuka~.auth-side .btn{padding:15px 26px 16px;border:0;border-image:none;background:var(--bidang);color:var(--tulis);font-size:19px}
+#konten.auth .pembuka~.auth-side .btn:hover{background:color-mix(in srgb,var(--bidang) 82%,var(--tulis));color:var(--tulis)}
+
+/* ---------- Isi halaman: judul bagian lebih besar, keterangan yang mengulang judulnya dibuang ---------- */
+html body #konten :is(.sec-head,.kepala) h2{font-size:clamp(2.2rem,4.9vw,4.4rem);line-height:1;letter-spacing:-.035em}
+html[data-dunia=anime] body #konten :is(.sec-head,.kepala) h2{letter-spacing:0}
+html[data-dunia=c_drama] body #konten .sec-head h2{font-weight:800}
+main .sec-head>p:not([role],[id]){display:none}
+html body #konten .ask :is(label,input#src){font-size:clamp(1.9rem,4.4vw,3.9rem);line-height:1.05;letter-spacing:-.03em}
+html[data-dunia=anime] body #konten .ask :is(label,input#src){letter-spacing:0}
+
+/* Pilihan raksasa: hurufnya sendiri yang jadi tombol. Yang dipilih tebal warnanya, sisanya redup */
+html body #konten .raksasa.raksasa.raksasa.raksasa{width:auto;max-width:none;margin:14px 0 34px;padding:26px 30px 30px!important;background:var(--bidang)!important;color:var(--tulis);border:0;box-shadow:var(--teduh,none);-webkit-backdrop-filter:none;backdrop-filter:none}
+.pickrow.raksasa.raksasa{display:block}
+.raksasa>span{display:block;margin-bottom:12px;font-size:19px;font-weight:600;font-family:var(--display);letter-spacing:0;text-transform:none}
+html[data-dunia=anime] .raksasa>span{font-family:var(--serif)}
+.raksasa.filters,.raksasa .filters{display:flex;flex-wrap:wrap;gap:4px .5em;font-size:clamp(2rem,5vw,4.5rem)}
+#days.raksasa{font-size:clamp(1.7rem,3.5vw,3.1rem)}
+html body #konten .raksasa.raksasa.raksasa.raksasa .btn{min-height:44px;padding:0;border:0;border-image:none;background:none!important;color:color-mix(in srgb,var(--tulis) 58%,var(--bidang));font:700 1em/1.04 var(--judul-besar);letter-spacing:-.035em}
+html[data-dunia=anime] body #konten .raksasa.raksasa.raksasa.raksasa .btn{font-weight:400;letter-spacing:0}
+html body #konten .raksasa.raksasa.raksasa.raksasa .btn:hover{color:var(--tulis)}
+html body #konten .raksasa.raksasa.raksasa.raksasa .btn[aria-pressed=true]{color:var(--tulis);text-decoration:underline;text-decoration-thickness:.07em;text-underline-offset:.1em}
+.raksasa .btn:focus-visible{outline-color:var(--tulis)}
+
+/* Mode gelap K-drama: lembar "Tayang berikutnya" ikut gelap, jadi tulisannya terang */
+html[data-dunia=k_drama][data-theme=dark] .cerita>.strip{--ink:#f1e9e2;--muted:#bfafa4}
+
+/* Gambar katalog dibuka besar */
+html body dialog.lihat{position:fixed;inset:0;height:fit-content;max-height:94svh;margin:auto;border:0;width:min(1000px,calc(100% - 32px));max-width:none;padding:0;background:var(--bidang);color:var(--tulis);overflow:auto}
+.lihat img{width:100%;max-height:66svh;object-fit:cover}.lihat>div{display:grid;grid-template-columns:1fr auto;gap:4px 20px;align-items:center;padding:20px 26px 24px}
+html body .lihat h2{color:var(--tulis);font-size:clamp(1.8rem,4vw,3rem);line-height:1.02}.lihat p{grid-row:2}.lihat .btn{grid-area:1/2/3/3}
+
+@media (max-width:900px){
+  .pembuka{align-items:flex-start;min-height:max(640px,94svh);padding:88px 0 24px}
+  .pembuka .ket{max-width:30ch;margin-top:12px;font-size:16px}.pembuka :is(.cta,.who){margin-top:16px}
+  .siapa{margin-top:14px;gap:0 18px}.siapa p{min-height:0;font-size:15px}.siapa b{font-size:19px}
+  html body #konten .raksasa.raksasa.raksasa.raksasa{padding:20px 18px 22px!important}
+}
+@media (max-width:900px){.auth .pembuka{align-items:center;min-height:330px;padding:84px 0 18px}.auth .pembuka .ket{display:none}}
+@media (prefers-reduced-motion:reduce){.pembuka :is(.masuk,h1 span){animation:none}}
+html[data-dunia=k_drama]{--cat:var(--bidang-asli)}

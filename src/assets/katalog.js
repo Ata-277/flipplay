@@ -1,12 +1,12 @@
 // Katalog gambar di halaman Cari dan folder tema di Koleksi. Dipakai dunia donghua dan K-drama.
-// benda: { berkas: [nama, aksara, kalimat, unsur dipisah spasi, folder] }, unsur: [[kunci, tulisan]], folder: [[kunci, nama, keterangan]], buka(berkas): tampilkan besar di atas
-const pasangKatalog = ({ halaman, benda, map, lang, judul, ket, contoh, unsur, folder, buka }) => {
+// benda: { berkas: [nama, aksara, kalimat, unsur dipisah spasi, folder] }, unsur: [[kunci, tulisan]], folder: [[kunci, nama, keterangan]]
+const pasangKatalog = ({ halaman, benda, map, lang, judul, ket, contoh, unsur, folder }) => {
   const main = document.querySelector("main");
   const kecil = (b) => `assets/${map}/kecil/${b}.webp`;
   const kartu = (b) => { const [nama, aksara, kalimat] = benda[b]; return `<li><button type="button" data-benda="${b}"><img src="${kecil(b)}" alt="" loading="lazy" decoding="async"><span lang="${lang}" aria-hidden="true">${aksara}</span><b>${nama}</b><small>${kalimat}</small></button></li>`; };
   const semua = Object.keys(benda), bagian = document.createElement("section");
   bagian.className = "wrap sec benda"; bagian.setAttribute("aria-labelledby", "h-benda");
-  bagian.addEventListener("click", (e) => { const b = e.target.closest("[data-benda]")?.dataset.benda; if (b) buka(b); });
+  bagian.addEventListener("click", (e) => { const b = e.target.closest("[data-benda]")?.dataset.benda; if (b) bukaGambar(`assets/${map}/${b}.webp`, benda[b][0], benda[b][2]); });
 
   if (halaman === "vibegrid") { // kotak cari halaman ini sekaligus mencari di katalog
     const kotak = document.getElementById("search-input"); let pilihan = "", penuh = false;
@@ -29,7 +29,6 @@ const pasangKatalog = ({ halaman, benda, map, lang, judul, ket, contoh, unsur, f
     kotak.addEventListener("input", saring); document.getElementById("clear").addEventListener("click", () => setTimeout(saring));
     lebih.addEventListener("click", () => { penuh = true; saring(); daftar.children[10]?.firstChild.focus({ preventScroll: true }); });
     bagian.addEventListener("click", (e) => { const b = e.target.closest("[data-unsur]"); if (b) pilih(b.dataset.unsur); });
-    document.addEventListener("click", (e) => { const b = e.target.closest(".pilihan [data-ke]"); if (b) pilih(unsur.find(([, t]) => t === b.textContent)[0]); }); // pilihan unsur di atas ikut menyaring
     pilih("");
   }
 

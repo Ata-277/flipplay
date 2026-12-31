@@ -17,22 +17,6 @@
   <link rel="stylesheet" href="assets/panel.css" />
   <style>
     /* Huruf, warna, dan tombol dunia Anime ada di assets/dunia.css */
-    .hero{position:relative;min-height:560px;padding:112px 0 64px;background:linear-gradient(180deg,color-mix(in srgb,var(--wash) 85%,#14232b),var(--wash));overflow:hidden;display:flex;align-items:center}
-    .bingkai,.art,.ink{position:absolute;inset:0;width:100%;height:100%}
-    .art{background:none center/cover;filter:var(--manga);transition:opacity .7s ease-in-out}
-    .ink{pointer-events:none}
-    .hero::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,var(--wash),color-mix(in srgb,var(--wash) 90%,transparent) 32%,color-mix(in srgb,var(--wash) 22%,transparent) 62%,transparent 82%)}
-    .hero .wrap{position:relative;z-index:2;width:100%}
-    .hero h1{font-size:clamp(3.2rem,6.6vw,5.4rem);max-width:11ch;margin-bottom:18px;animation:tinta 1.2s ease-out both}
-    @keyframes tinta{from{opacity:0;filter:blur(10px);letter-spacing:.12em}}
-    .hero p{max-width:42ch;font-size:20px}
-    .cta{display:flex;gap:14px;flex-wrap:wrap;margin-top:26px}
-    .layar{position:absolute;z-index:3;right:28px;bottom:28px;display:flex;font-size:16px}
-    .layar>*{background:#14232b;color:#eef0ed;padding:8px 14px;border:0;min-height:44px;display:flex;align-items:center}
-    .layar a:hover{text-decoration:underline}
-    .layar button{border-left:1px solid #4a5a62;cursor:pointer}
-    @media (hover:none){.kuas{display:none}}
-
     .strip{background:#14232b;color:#c5d0d4;overflow:hidden;white-space:nowrap;padding:15px 0}
     .strip div{display:inline-block;animation:jalan 45s linear infinite}
     .strip span{font-family:var(--display);font-size:14px;letter-spacing:.16em;text-transform:uppercase;margin:0 26px}
@@ -84,10 +68,6 @@
 
     @media (max-width:1100px){.rak{grid-template-columns:repeat(3,1fr)}}
     @media (max-width:900px){
-      .hero{align-items:flex-start;padding:250px 0 92px}
-      .hero::after{inset:69px 0 0;background:linear-gradient(180deg,transparent 90px,var(--wash) 211px)}
-      .bingkai{inset:69px 0 auto;height:211px}
-      .layar{left:20px;right:auto;bottom:20px;max-width:calc(100% - 40px)}
       .pilihan{grid-template-columns:1fr}
       .pilihan>.tegak{writing-mode:horizontal-tb;padding:12px}
       .pilihan figure{aspect-ratio:4/5;max-height:560px}
@@ -100,6 +80,7 @@
   <link rel="stylesheet" href="assets/polish.css" />
   <link rel="stylesheet" href="assets/dark.css" />
   <link rel="stylesheet" href="assets/dunia.css" />
+  <link rel="stylesheet" href="assets/poster.css" />
 </head>
 <body>
   <a href="#konten" class="skip">Langsung ke isi</a>
@@ -123,14 +104,11 @@
   </header>
 
   <main id="konten" tabindex="-1">
-    <section class="hero" id="hero">
-      <div class="bingkai" id="bingkai" aria-hidden="true"><div class="art" id="art"></div><canvas class="ink" id="ink"></canvas></div>
+    <section class="pembuka" data-page="beranda">
       <div class="wrap">
         <h1>Di balik layar biasa</h1>
-        <p>Semua anime di FlipPlay ada di sini, dari yang bikin teriak sampai yang bikin diam lama. <span class="kuas">Sapu gambarnya pakai mouse, warnanya keluar.</span></p>
-        <div class="cta"><a href="#semua" class="btn solid">Lihat semua anime</a><a href="#arc" class="btn">Lanjut nonton</a></div>
+        <div class="cta"><a href="#semua" class="btn">Lihat semua anime</a></div>
       </div>
-      <div class="layar hidden" id="layar"><a id="layar-judul"></a><button type="button" id="jeda">Jeda</button></div>
     </section>
 
     <div class="strip" aria-hidden="true"><div><span>Dattebayo</span><span>Nakama</span><span>Arc baru</span><span>Opening yang nggak di-skip</span><span>Waifu &amp; husbando</span><span>Season baru</span><span>Satu episode lagi, terus tidur</span><span>Dattebayo</span><span>Nakama</span><span>Arc baru</span><span>Opening yang nggak di-skip</span><span>Waifu &amp; husbando</span><span>Season baru</span><span>Satu episode lagi, terus tidur</span></div></div>
@@ -143,7 +121,7 @@
 
     <section class="wrap" id="semua" aria-labelledby="h-semua">
       <div class="kepala"><h2 id="h-semua">Semua anime</h2><p id="jumlah" role="status">Memuat anime...</p></div>
-      <div class="filters" id="suasana" role="group" aria-label="Pilih suasana"></div>
+      <div class="filters raksasa" id="suasana" role="group" aria-label="Pilih suasana"></div>
       <ul class="rak" id="rak" aria-busy="true"></ul>
     </section>
 
@@ -167,6 +145,7 @@
   <script src="assets/auth.js"></script>
   <script src="assets/panel.js"></script>
   <script src="assets/ink.js"></script>
+  <script src="assets/poster.js"></script>
   <script>
     let anime = [], shelf = [], me = null, mood = "";
     const pics = new Map(); // id judul: gambar dari AniList
@@ -233,7 +212,7 @@
     const loadPics = async () => {
       for (let i = 0; i < anime.length; i += 10) {
         const part = anime.slice(i, i + 10);
-        const d = await cached(localStorage, "gambar-anime:" + part.map((m) => m.title).join("|"), 7 * DAY * 1000, () => gql("{" + part.map((m, n) => `t${n}: Page(perPage:1){ media(search:${JSON.stringify(m.title)}, type:ANIME, sort:POPULARITY_DESC, isAdult:false){ title{romaji english} bannerImage coverImage{extraLarge} } }`).join(" ") + "}"));
+        const d = await cached(localStorage, "gambar-anime2:" + part.map((m) => m.title).join("|"), 7 * DAY * 1000, () => gql("{" + part.map((m, n) => `t${n}: Page(perPage:1){ media(search:${JSON.stringify(m.title)}, type:ANIME, countryOfOrigin:JP, sort:POPULARITY_DESC, isAdult:false){ title{romaji english} bannerImage coverImage{extraLarge} } }`).join(" ") + "}"));
         part.forEach((m, n) => {
           const a = d[`t${n}`]?.media[0]; if (!a) return;
           // Banner hanya dipakai kalau namanya memang cocok, supaya judul di layar tidak salah gambar
@@ -241,29 +220,6 @@
           pics.set(m.id, { cover: a.coverImage?.extraLarge, banner: same && a.bannerImage });
         });
       }
-    };
-
-    // ---------- Banner: hitam putih, lalu disapu kuas jadi berwarna ----------
-    let paused = calm;
-    const startHero = () => {
-      const list = anime.filter((m) => pics.get(m.id)?.banner).sort((a, b) => b.rating - a.rating).slice(0, 10);
-      if (!list.length) return;
-      const art = $("art"), ink = inkHero($(innerWidth > 900 ? "hero" : "bingkai"), $("ink"));
-      let at = today % list.length;
-      const show = async () => {
-        const m = list[at], url = pics.get(m.id).banner, img = new Image(); img.src = url;
-        try { await img.decode(); } catch { return; }
-        art.style.opacity = 0;
-        setTimeout(() => {
-          art.style.backgroundImage = `url("${url}")`; art.style.opacity = ""; ink(url);
-          $("layar").classList.remove("hidden"); $("layar-judul").textContent = `Di layar: ${m.title}`; $("layar-judul").href = detail(m);
-        }, calm ? 0 : 700);
-      };
-      show();
-      setInterval(() => { if (!paused && !document.hidden && scrollY < innerHeight) { at = (at + 1) % list.length; show(); } }, 8000);
-      if (list.length > 1) $("arc-art").style.backgroundImage = `url("${pics.get(list[(at + 1) % list.length].id).banner}")`;
-      const label = () => { $("jeda").textContent = paused ? "Putar" : "Jeda"; document.body.classList.toggle("jeda", paused); };
-      $("jeda").addEventListener("click", () => { paused = !paused; label(); }); label();
     };
 
     (async () => {
@@ -279,7 +235,7 @@
       $("rak").removeAttribute("aria-busy");
       drawMoods(); drawList(); drawPick(); drawArc();
       try { await loadPics(); } catch (e) { console.warn("Gambar AniList gagal dimuat:", e); } // judulnya tetap tampil
-      if (pics.size) { drawList(); drawPick(); startHero(); }
+      if (pics.size) { drawList(); drawPick(); const lain = anime.filter((m) => pics.get(m.id)?.banner).sort((a, b) => b.rating - a.rating); if (lain.length) $("arc-art").style.backgroundImage = `url("${pics.get(lain[(today + 1) % lain.length].id).banner}")`; }
     })();
   </script>
 </body>

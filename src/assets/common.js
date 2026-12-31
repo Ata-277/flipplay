@@ -3,7 +3,7 @@ const ANILIST = "https://graphql.anilist.co", TVMAZE = "https://api.tvmaze.com";
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const typeLabel = { anime: "Anime", donghua: "Donghua", c_drama: "C-drama", k_drama: "K-drama" };
 // Dunia yang sedang dibuka (diatur theme.js). Semua halaman hanya menampilkan tipe ini
-const world = document.documentElement.dataset.dunia, isAni = !world.endsWith("_drama"), country = world === "donghua" ? "CN" : "JP";
+const world = document.documentElement.dataset.dunia, isAni = !world.endsWith("_drama"), country = { anime: "JP", donghua: "CN" }[world];
 const worldName = isAni ? typeLabel[world].toLowerCase() : typeLabel[world];
 const homeOf = (w) => (w === "anime" ? "anime.html" : `beranda.html?dunia=${w}`);
 
@@ -40,7 +40,8 @@ const gql = (query, variables = {}) => cached(sessionStorage, "anilist:" + JSON.
   if (!res.ok || json.errors) throw new Error(json.errors?.[0]?.message || `status ${res.status}`);
   return json.data;
 });
-const aniType = (m) => (m.countryOfOrigin === "CN" ? "donghua" : "anime");
+const ANI_COUNTRY = { anime: "JP", donghua: "CN" };
+const aniType = (m) => Object.keys(ANI_COUNTRY).find((t) => ANI_COUNTRY[t] === m.countryOfOrigin); // negara lain: tidak masuk dunia mana pun
 const aniTitle = (m) => m.title.english || m.title.romaji;
 
 // ---------- TVMaze: K-drama dan C-drama (gratis, tanpa API key) ----------
@@ -121,7 +122,7 @@ const SCHEDULE_QUERY = `query($p:Int,$a:Int,$b:Int){ Page(page:$p, perPage:50){ 
       airingSchedules(airingAt_greater:$a, airingAt_lesser:$b, sort:TIME){ airingAt episode
         media{ siteUrl isAdult popularity episodes title{romaji english} coverImage{large} format countryOfOrigin } } } }`;
 // Satu bentuk untuk jadwal dari AniList dan TVMaze
-const animeSlots = (d) => d.Page.airingSchedules.filter((x) => !x.media.isAdult && ["JP", "CN"].includes(x.media.countryOfOrigin)).map((x) => ({
+const animeSlots = (d) => d.Page.airingSchedules.filter((x) => !x.media.isAdult && aniType(x.media)).map((x) => ({
   at: x.airingAt, timed: true, from: x.episode, to: x.episode, eps: x.media.episodes, title: aniTitle(x.media), type: aniType(x.media),
   img: x.media.coverImage?.large, url: x.media.siteUrl, popular: x.media.popularity }));
 
@@ -149,7 +150,7 @@ document.addEventListener("keydown", (e) => {
 // Gambar lebar anime atau donghua yang lagi rame. Disimpan sehari supaya jatah AniList (30 per menit) tidak habis
 const bannerJobs = {};
 const banners = (w) => (bannerJobs[w] ??= cached(localStorage, "banner:" + w, DAY * 1000, async () =>
-  (await gql(`query($c:CountryCode){ Page(perPage:30){ media(type:ANIME, countryOfOrigin:$c, sort:TRENDING_DESC, isAdult:false){ title{romaji english} bannerImage } } }`, { c: w === "donghua" ? "CN" : "JP" }))
+  (await gql(`query($c:CountryCode){ Page(perPage:30){ media(type:ANIME, countryOfOrigin:$c, sort:TRENDING_DESC, isAdult:false){ title{romaji english} bannerImage } } }`, { c: ANI_COUNTRY[w] }))
     .Page.media.filter((m) => m.bannerImage).slice(0, 12).map((m) => ({ src: m.bannerImage, title: aniTitle(m) }))));
 
 // Nama dunia di teks halaman, dan menu untuk pindah dunia

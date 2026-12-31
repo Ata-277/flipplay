@@ -20,15 +20,6 @@
   <link rel="stylesheet" href="assets/theme.css" />
   <link rel="stylesheet" href="assets/panel.css" />
   <style>
-    /* Adegan pembuka */
-    .scene{position:relative;display:flex;align-items:flex-end;min-height:calc(100vh - 92px);min-height:calc(100svh - 92px);padding:120px 0 58px;background:#14232b;color:#eef0ed;overflow:hidden;text-align:center}
-    .scene::after{content:"";position:absolute;inset:40% 0 0;background:linear-gradient(0deg,rgba(11,18,22,.9),rgba(11,18,22,.45) 55%,rgba(11,18,22,0))}
-    .scene .wrap{position:relative;z-index:1;width:100%}
-    .scene .sub{font-size:clamp(2.3rem,min(5.6vw,10vh),4.9rem);line-height:1.12}
-    .scene .asli{font-size:clamp(1.2rem,2.2vw,1.8rem)}
-    .scene .wrap>p:last-of-type{max-width:50ch;margin:12px auto 0;font-size:19px;text-wrap:balance}
-    .cta{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:14px 24px;margin-top:22px}
-
     /* Tayang berikutnya */
     .strip{background:#14232b;color:var(--mist);min-height:92px;display:flex;align-items:center;border-top:1px solid #3d545e}
     .airing{display:grid;grid-template-columns:auto repeat(4,1fr);gap:28px;align-items:center;width:100%;list-style:none}
@@ -67,7 +58,6 @@
     .live-note{color:var(--muted);margin-top:14px;font-size:15px;font-style:italic}
 
     @media (max-width:900px){
-      .scene{min-height:calc(100svh - 104px)}
       .airing{display:flex;overflow-x:auto;gap:24px;scroll-snap-type:x proximity;scroll-padding-left:20px}.airing>*{flex:none;scroll-snap-align:start}.airing>li:not(:first-child){width:min(260px,72vw)}
       #latest{grid-template-columns:1fr 1fr}
       .faces{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:-20px;padding-inline:20px;scroll-padding-left:20px}.face{flex:0 0 46%;scroll-snap-align:start}
@@ -81,6 +71,7 @@
   <link rel="stylesheet" href="assets/cermin.css" />
   <link rel="stylesheet" href="assets/donghua.css" />
   <link rel="stylesheet" href="assets/cerita.css" />
+  <link rel="stylesheet" href="assets/poster.css" />
 </head>
 <body>
   <a href="#konten" class="skip">Langsung ke isi</a>
@@ -104,16 +95,11 @@
   </header>
 
   <main id="konten" tabindex="-1">
-    <section class="scene">
-      <div class="bg" id="hero-bg" data-page="beranda" aria-hidden="true"></div><p class="credit"></p>
+    <section class="pembuka" data-page="beranda">
       <div class="wrap">
-        <p class="asli" lang="ko">몇 화까지 봤어?</p>
-        <h1 class="sub">Udah sampai episode berapa?</h1>
-        <p id="hero-text">Kalau lupa, FlipPlay yang nyatet. Semua <span class="nb dn"></span> kamu di satu rak.</p>
-        <div class="cta">
-          <a href="register.html" class="btn play" id="hero-cta">Bikin rak</a>
-          <a href="galeri.html" class="link">Lihat jadwal tayang</a>
-        </div>
+        <h1>Udah sampai episode berapa?</h1>
+        <p class="ket hidden" id="hero-text"></p>
+        <div class="cta"><a href="register.html" class="btn" id="hero-cta">Bikin rak</a></div>
       </div>
     </section>
 
@@ -161,7 +147,9 @@
   <script src="assets/slides.js"></script>
   <script src="assets/kdrama.js"></script>
   <script src="assets/donghua.js"></script>
+  <script src="assets/ink.js"></script>
   <script src="assets/cermin.js"></script>
+  <script src="assets/poster.js"></script>
   <script src="assets/cerita.js"></script>
   <script src="assets/auth.js"></script>
   <script src="assets/panel.js"></script>
@@ -178,7 +166,7 @@
       $("last-cta").classList.add("hidden"); // judul di daftarnya sudah menuju rak
       if (!shelf.length) return;
       const { title, total, collection: c } = shelf[0];
-      put("hero-text", c.progress >= total ? `Terakhir kamu namatin ${title}.` : c.progress ? `Terakhir: ${title}, episode ${c.progress} dari ${total}.` : `${title} sudah di rak, tapi belum kamu mulai.`);
+      $("hero-text").classList.remove("hidden"); put("hero-text", c.progress >= total ? `Terakhir kamu namatin ${title}.` : c.progress ? `Terakhir: ${title}, episode ${c.progress} dari ${total}.` : `${title} sudah di rak, tapi belum kamu mulai.`);
       put("last-title", "Terakhir kamu sampai sini"); put("last-text", "Urut dari yang paling baru kamu tandai.");
       $("last-list").innerHTML = shelf.slice(0, 4).map((m) => row({ ...m, text: `${m.collection.progress} dari ${m.total}` })).join("");
     }).catch(() => {}); // server mati: tampilan tamu tetap jalan
@@ -234,7 +222,7 @@
     // ===== Kapan tamatnya: judul di rak yang belum tamat. Belum punya rak: tiga drama hari ini =====
     const plan = { list: [], at: 0, pace: 2 };
     const wideOf = async (m) => { // gambar lebar untuk judul di rak
-      if (!m.type.endsWith("_drama")) return (await gql(`query($q:String){ Page(perPage:1){ media(type:ANIME, search:$q, sort:POPULARITY_DESC){ bannerImage } } }`, { q: m.title })).Page.media[0]?.bannerImage;
+      if (!m.type.endsWith("_drama")) return (await gql(`query($q:String,$c:CountryCode){ Page(perPage:1){ media(type:ANIME, countryOfOrigin:$c, search:$q, sort:POPULARITY_DESC){ bannerImage } } }`, { q: m.title, c: country })).Page.media[0]?.bannerImage;
       const d = DRAMAS.find((d) => titleKey(d.type, d.title) === titleKey(m.type, m.title)); return d && cleanStill(await tvShow(d.id));
     };
     const finish = async () => {
